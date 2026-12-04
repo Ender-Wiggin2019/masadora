@@ -25,7 +25,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
       - name: Create Release Pull Request or Publish to npm
-        if: ${{ github.event_name == 'workflow_dispatch' || secrets.NPM_TOKEN != '' || vars.NPM_TRUSTED_PUBLISHING == 'true' }}
+        if: ${{ github.event_name == 'workflow_dispatch' || vars.NPM_TRUSTED_PUBLISHING == 'true' || vars.NPM_RELEASE_ENABLED == 'true' }}
         uses: changesets/action@v1
         with:
           publish: pnpm release
