@@ -1,0 +1,43 @@
+{
+  "name": "@masadora/server",
+  "version": "0.1.0",
+  "description": "Runtime-agnostic Masadora server core (GachaService, Repository/Auth ports, and Web Standard Fetch API handler for Node, Cloudflare Workers, and Next.js).",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ender-Wiggin2019/masadora.git",
+    "directory": "packages/server"
+  },
+  "homepage": "https://github.com/Ender-Wiggin2019/masadora#readme",
+  "bugs": "https://github.com/Ender-Wiggin2019/masadora/issues",
+  "sideEffects": false,
+  "files": ["dist"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "dependencies": {
+    "@masadora/core": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

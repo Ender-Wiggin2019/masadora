@@ -1,0 +1,43 @@
+{
+  "name": "@masadora/storage",
+  "version": "0.1.0",
+  "description": "Pluggable client storage slots for Masadora: IndexedDB pure-browser engine, Memory, HTTP REST, Custom adapter, and safe local/server mode switching.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ender-Wiggin2019/masadora.git",
+    "directory": "packages/storage"
+  },
+  "homepage": "https://github.com/Ender-Wiggin2019/masadora#readme",
+  "bugs": "https://github.com/Ender-Wiggin2019/masadora/issues",
+  "sideEffects": false,
+  "files": ["dist"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "dependencies": {
+    "@masadora/core": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

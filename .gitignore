@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.turbo/
+*.tsbuildinfo
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.DS_Store
+coverage/
+*.tgz
+.env
+.env.local
+packages/cli/skills/
+packages/cli/templates/
+

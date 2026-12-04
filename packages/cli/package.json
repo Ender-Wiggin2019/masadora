@@ -1,0 +1,45 @@
+{
+  "name": "masadora",
+  "version": "0.1.0",
+  "description": "Masadora CLI — scaffold collectible card-pack apps, export & verify WebP card art derivatives, simulate pack odds, and install AI Agent Skills.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ender-Wiggin2019/masadora.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/Ender-Wiggin2019/masadora#readme",
+  "bugs": "https://github.com/Ender-Wiggin2019/masadora/issues",
+  "bin": {
+    "masadora": "./dist/bin.js"
+  },
+  "files": ["dist", "skills", "templates"],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "dependencies": {
+    "@masadora/core": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsup && node -e \"const fs=require('fs');fs.rmSync('skills',{recursive:true,force:true});fs.rmSync('templates',{recursive:true,force:true});fs.cpSync('../../skills','skills',{recursive:true});fs.cpSync('../../templates','templates',{recursive:true});\"",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
