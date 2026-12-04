@@ -9,7 +9,7 @@
   </p>
   <p>
     <a href="https://github.com/Ender-Wiggin2019/masadora/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Ender-Wiggin2019/masadora/ci.yml?branch=main&label=CI&style=flat-square" alt="CI Status" /></a>
-    <a href="https://www.npmjs.com/package/@masadora/react"><img src="https://img.shields.io/npm/v/@masadora/react?label=%40masadora%2Freact&style=flat-square&color=10b981" alt="npm version" /></a>
+    <a href="https://github.com/Ender-Wiggin2019/masadora"><img src="https://img.shields.io/badge/release-v0.1.0%20(GitHub)-10b981?style=flat-square" alt="Release v0.1.0" /></a>
     <img src="https://img.shields.io/badge/TypeScript-5.x-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Renderer-WebGL%20GLSL-f59e0b?style=flat-square" alt="WebGL GLSL" />
     <img src="https://img.shields.io/badge/Full--Art-Default%20ON-ec4899?style=flat-square" alt="Full-Art Default ON" />
@@ -139,16 +139,28 @@ export function CollectibleGameCard({ card, artUrl, finish, lite }: Props) {
 
 ## Quick Start
 
+### From npm (once `0.1.0` is published)
+
 ```bash
 # Pure-browser card-pack & full-art alt-art integration
 pnpm add @masadora/core @masadora/engine @masadora/react @masadora/storage
 
 # Or scaffold a new starter project
 npx masadora init my-card-packs --template standalone-browser
+```
+
+### From Source / Local Tarballs (Works Immediately)
+
+```bash
+git clone https://github.com/Ender-Wiggin2019/masadora.git
+cd masadora && pnpm install && pnpm build
+
+# Install official Agent Skills into any target game project
+node packages/cli/dist/bin.js skills install --target project
 
 # Export & verify WebP artwork derivatives (including transparent pack alpha check)
-npx masadora art export ./art-masters/series-1 --out ./public/art/masadora/series-1
-npx masadora art verify ./public/art/masadora/series-1 --alpha pack.webp
+node packages/cli/dist/bin.js art export ./art-masters/series-1 --out ./public/art/masadora/series-1
+node packages/cli/dist/bin.js art verify ./public/art/masadora/series-1 --alpha pack.webp
 ```
 
 ---

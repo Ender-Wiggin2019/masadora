@@ -90,11 +90,20 @@ npx masadora skills install --target project
 
 ## 快速开始
 
-```bash
-# 纯浏览器接入
-pnpm add @masadora/core @masadora/engine @masadora/react @masadora/storage
+### 从源码 / 本地构建立即使用（无需等待 npm 发布）
 
-# 或脚手架初始化独立项目
+```bash
+git clone https://github.com/Ender-Wiggin2019/masadora.git
+cd masadora && pnpm install && pnpm build
+
+# 将官方 Skills 安装到任意卡牌项目
+node packages/cli/dist/bin.js skills install --target project
+```
+
+### 发布至 npm 后一键安装
+
+```bash
+pnpm add @masadora/core @masadora/engine @masadora/react @masadora/storage
 npx masadora init my-card-packs --template standalone-browser
 ```
 
