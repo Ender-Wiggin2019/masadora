@@ -68,7 +68,11 @@ After the initial `0.1.0` publish creates each package page on npmjs.com:
    - **Organization / User**: `Ender-Wiggin2019`
    - **Repository**: `masadora`
    - **Workflow filename**: `release.yml`
-3. Future merges of Changesets Release PRs automatically publish with cryptographic provenance and zero stored secrets.
+3. Enable the repository variable once so `release.yml` runs on `main` pushes:
+   ```bash
+   gh variable set NPM_TRUSTED_PUBLISHING --body "true" --repo Ender-Wiggin2019/masadora
+   ```
+4. Future merges of Changesets Release PRs automatically publish with cryptographic provenance and zero stored secrets.
 
 ### Option B — Granular Access Token (`NPM_TOKEN`)
 
