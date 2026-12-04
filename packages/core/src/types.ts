@@ -45,6 +45,8 @@ export interface FinishTier {
   readonly weight: number;
   readonly label?: string;
   readonly isAltArt?: boolean;
+  /** Marks this tier as a full-bleed full-art card (auto-paired with FullArtCardFrame & rainbow foil). */
+  readonly isFullArt?: boolean;
   readonly effectId?: string;
 }
 
@@ -228,6 +230,8 @@ export interface MasadoraConfig<TCard extends CardBase = CardBase> {
   readonly appName: string;
   readonly currencyName?: string;
   readonly initialBalance?: number;
+  /** Enable full-bleed Full-Art editions & framing by default (defaults to `true`). */
+  readonly fullArt?: boolean;
   readonly catalog: readonly TCard[];
   readonly packs: readonly PackDefinition<TCard>[];
   readonly effects?: Readonly<Record<string, EffectProfile>>;
@@ -243,5 +247,8 @@ export interface MasadoraConfig<TCard extends CardBase = CardBase> {
 export function defineMasadoraConfig<TCard extends CardBase>(
   config: MasadoraConfig<TCard>,
 ): MasadoraConfig<TCard> {
-  return config;
+  return {
+    fullArt: true,
+    ...config,
+  };
 }

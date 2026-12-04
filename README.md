@@ -1,54 +1,167 @@
-# Masadora（玛莎多拉）
+<div align="center">
+  <img src="./docs/assets/logo-mark.png" alt="Masadora Logo" width="124" height="124" />
+  <h1>Masadora（玛莎多拉）</h1>
+  <p>
+    <strong>AI-Native Collectible Card-Pack &amp; Holographic Full-Art Infrastructure + SDK</strong>
+  </p>
+  <p>
+    Bring tearable 3D foil booster packs, shared-context WebGL holographic shaders, edge-to-edge <strong>Full-Art</strong> frames, decode-gated preloading, hardcover collector binders, pluggable browser/server storage, and end-to-end AI Agent Skills to <strong>any</strong> card-based game.
+  </p>
+  <p>
+    <a href="https://github.com/Ender-Wiggin2019/masadora/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Ender-Wiggin2019/masadora/ci.yml?branch=main&label=CI&style=flat-square" alt="CI Status" /></a>
+    <a href="https://www.npmjs.com/package/@masadora/react"><img src="https://img.shields.io/npm/v/@masadora/react?label=%40masadora%2Freact&style=flat-square&color=10b981" alt="npm version" /></a>
+    <img src="https://img.shields.io/badge/TypeScript-5.x-3178c6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Renderer-WebGL%20GLSL-f59e0b?style=flat-square" alt="WebGL GLSL" />
+    <img src="https://img.shields.io/badge/Full--Art-Default%20ON-ec4899?style=flat-square" alt="Full-Art Default ON" />
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=flat-square" alt="MIT License" /></a>
+  </p>
+  <p>
+    <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a> · <a href="./skills/masadora-architect/SKILL.md">Architect Skill</a> · <a href="./skills/masadora-art-studio/SKILL.md">Art Studio Skill</a>
+  </p>
+</div>
 
-> **AI-Native Collectible Card-Pack & Holographic Alt-Art Infrastructure + SDK.**
-> Bring Greed Island–grade tearable booster packs, single-context WebGL holographic foil shaders, decode-gated preloading, collector binders, pluggable browser/server storage, and end-to-end AI Agent Skills to **any** card-based game.
+---
 
-## Why Masadora?
+## Live Previews (Pilot #1 — Ark Nova Pure-Browser Integration)
 
-Masadora is designed as a **layered infrastructure + SDK**, not a monolithic UI template:
+Real screenshots rendered with Masadora's WebGL foil shaders, tearable pack stage, Full-Art framing, and IndexedDB storage inside an existing Next.js card database:
 
-- **Your Cards, Our Physics & Craftsmanship**: Wrap your existing game card component (`<CardEffectSurface>` or `withCardEffects()` + `<AutoFitCardFrame>`) — Masadora handles 3D spring tilt, 7-tier WebGL GLSL holographic foil, tearable packs, Hearthstone/Clash-style breakthrough reveals, particles, procedural Web Audio SFX, and hardcover collector binders without touching your game's card rules or typography.
-- **Zero-Jank Performance Architecture**:
-  - **Single shared WebGL context** across unlimited cards (with `webglcontextlost`/`restored` recovery + Canvas 2D fallback)
-  - **0-RAF sleeping physics** + `lite` static thumbnail mode + idle ~24fps shimmer throttle
-  - **Multi-tier `AssetPreloader`** with `fetchPriority` warming, `Image.decode()` gating hidden behind pack-charge tension, strong-ref LRU caching, and retry reuse
-- **Pluggable Storage & Adoption Modes**:
-  - **Mode 1 — Effects SDK**: `@masadora/engine` + `@masadora/react`
-  - **Mode 2 — Pure-Browser Client**: Add `@masadora/storage` (`IndexedDBSlot` with Web Locks, BroadcastChannel sync, daily supply, and JSON backup/restore)
-  - **Mode 3 — Embedded + Existing Backend**: Bridge via `createCustomSlot` / `createHttpSlot`, or mount `@masadora/server`
-  - **Mode 4 — Standalone Fullstack**: Pair with `@masadora/server-adapters` (`node:sqlite` or Cloudflare Workers D1) + `ModeSwitchManager`
-- **AI-Native Skills (`skills/`)**:
-  - **`masadora-architect`**: Give your AI agent one sentence (*"add an alt-art card-pack system to this card game"*) — it inspects your card data & card components, proposes creative themes/packs/progression, wires Masadora cleanly, and verifies in desktop + mobile browsers.
-  - **`masadora-art-studio`**: Plans card briefs, runs a pilot legibility check on your real card UI, delegates artwork generation to the installed **`imagegen` skill** (or asks you if unavailable), and exports/verifies WebP derivatives via CLI.
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/preview-shop.webp" alt="3D Foil Pack Shop & Live Odds" />
+      <br /><sub><b>3D Foil Pack Counter &amp; Live Odds</b> — Dynamic spring tilt, free packs, daily supply &amp; JSON backup</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/preview-opening.webp" alt="Tearable Pack Opening Stage" />
+      <br /><sub><b>Ceremonial Tearable Pack Stage</b> — Swipe-to-tear crimp seam, decode-gated preloading &amp; Web Audio SFX</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/preview-fullart-reveal.webp" alt="Hyper-Prismatic Full-Art Rainbow Reveal" />
+      <br /><sub><b>Hyper-Prismatic Full-Art Reveal (Default ON)</b> — Edge-to-edge bleed art, legibility scrim &amp; rainbow WebGL foil</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/preview-binder.webp" alt="Hardcover Collector Binder" />
+      <br /><sub><b>Hardcover Collector Binder</b> — Spoiler-free unowned pockets, equipped badges &amp; lite-mode 0-RAF thumbnails</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/preview-inspector.webp" alt="3D Collector Card Inspector Modal" />
+      <br /><sub><b>3D Card Inspector &amp; Finish Switcher</b> — Live WebGL specular hover, flip-to-back &amp; site-wide Equip</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/preview-mobile.webp" alt="Mobile Responsive Pack Shop" width="235" />
+      <br /><sub><b>Mobile-First Touch Experience</b> — 390px zero-overflow layout with swipe-to-tear gesture support</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## One-Sentence AI Workflow
+
+Masadora ships two official Agent Skills (`skills/masadora-architect` and `skills/masadora-art-studio`) so an AI coding agent can turn **any** card dataset or card game into a cohesive collectible pack experience from a single prompt:
+
+```bash
+# Install Masadora Agent Skills into your project (or --target global)
+npx masadora skills install --target project
+```
+
+Then tell your AI agent:
+
+> *"Build a pure-browser collectible card-pack & full-art alt-art system for this card game using Masadora."*
+
+The skills guide your agent end-to-end:
+1. **`masadora-architect`** inspects your existing card data & card UI, proposes creative direction (theme, curated Series 1 pack, finish hierarchy with **Full-Art ON by default**, progression loop, flavor lore), wires `<MasadoraProvider>`, `<FullArtCardFrame>`, `<CardEffectSurface>`, `<PackOpeningStage>`, and `<CollectorBinder>`, and runs desktop + mobile browser verification.
+2. **`masadora-art-studio`** plans 1-line art briefs with UI safe zones, runs a pilot legibility check on your real card component, defaults to your installed **`imagegen` skill** (and stops to ask if unavailable), and exports/verifies Retina WebP derivatives via `masadora art export` & `masadora art verify`.
+
+---
+
+## First-Class Full-Art Support (Default ON)
+
+Full-Art is built into every layer of Masadora and **enabled by default** (`fullArt: true`):
+
+- **`@masadora/core`**: `createStandardFinishes()` includes the `full-art` Hyper-Prismatic Rainbow tier out of the box (pass `{ fullArt: false }` to opt out), and `isFullArtFinish()` unifies finish detection.
+- **`@masadora/react`**: Wrap your existing card component with `<FullArtCardFrame>` + `<CardEffectSurface>` (or `withCardEffects()` HOC) to render edge-to-edge full-bleed artwork, automatic contrast legibility scrims (`dual` / `bottom` / `dark` / `light`), rainbow chromatic rim, and shared WebGL foil — without rewriting your game's rules or card typography:
+
+```tsx
+import "@masadora/react/styles.css";
+import { isFullArtFinish, resolveDefaultEffect } from "@masadora/core";
+import { AutoFitCardFrame, CardEffectSurface, FullArtCardFrame } from "@masadora/react";
+
+export function CollectibleGameCard({ card, artUrl, finish, lite }: Props) {
+  const fullArt = isFullArtFinish(finish);
+  return (
+    <CardEffectSurface effect={resolveDefaultEffect(finish)} aspectRatio="375 / 522" lite={lite}>
+      <AutoFitCardFrame baseWidth={375} baseHeight={522} scaleCssVar="--card-scale">
+        <FullArtCardFrame enabled={fullArt} artUrl={artUrl} finish={finish} scrim="dual">
+          <YourExistingGameCard card={card} />
+        </FullArtCardFrame>
+      </AutoFitCardFrame>
+    </CardEffectSurface>
+  );
+}
+```
+
+- **`masadora-art-studio` Skill**: `fullArt` defaults to **ON** — generating vertical full-bleed illustrations with upper-middle focal silhouettes (`18%–62%`) and calm bottom rules safe zones so the same high-res artwork works cleanly across both Full-Art and window editions.
+
+---
+
+## Architecture & Performance Highlights
+
+- **Single Shared WebGL GLSL Context**: One offscreen WebGL context paints 7 craftsmanship presets (`matte`, `satin`, `holo`, `cosmos`, `mythic`, `prism`, `rainbow`) across unlimited cards, with `webglcontextlost`/`restored` recovery and Canvas 2D fallback.
+- **0-RAF Idle Physics**: `SpringTiltController` sleeps at zero CPU/GPU cost when at rest, throttles ambient shimmer to ~24fps, respects `document.hidden` & `prefers-reduced-motion`, and pairs with `lite={true}` in dense binder grids.
+- **Decode-Gated Preloading**: `AssetPreloader` warms covers/thumbnails (`fetchPriority`), blocks reveal flips on `Image.decode()` behind pack-charge tension (zero flash), caches via strong-ref LRU, and reuses in-flight promises.
+- **4 Pluggable Adoption Modes**:
+  1. **Effects SDK only**: `@masadora/engine` + `@masadora/react`
+  2. **Pure-Browser Client**: Add `@masadora/storage` (`createLocalSlot` — IndexedDB + Web Locks + BroadcastChannel cross-tab sync + daily supply + JSON backup/restore)
+  3. **Embedded + Existing Backend**: Bridge via `createHttpSlot` / `createCustomSlot`, or mount `@masadora/server`
+  4. **Standalone Fullstack**: Pair `@masadora/server` + `@masadora/server-adapters` (`node:sqlite` or Cloudflare Workers D1) + `ModeSwitchManager`
+
+---
 
 ## Packages
 
 | Package | Description |
 | --- | --- |
-| [`@masadora/core`](./packages/core) | Zero-dependency domain types, pluggable draw policies (`weighted-with-replacement`, `pool-without-replacement`, `guaranteed`, `pity`), odds summary, Monte Carlo simulator, and opening FSM |
-| [`@masadora/engine`](./packages/engine) | Framework-agnostic WebGL GLSL foil renderer, 0-RAF spring tilt, Canvas 2D burst VFX, procedural Web Audio SFX, and multi-tier `AssetPreloader` |
-| [`@masadora/react`](./packages/react) | React 18 & 19 SSR-safe HOC & components (`CardEffectSurface`, `withCardEffects`, `AutoFitCardFrame`, `PackShowcase3D`, `TearablePack`, `PackOpeningStage`, `CollectorBinder`, `MasadoraProvider`) |
-| [`@masadora/storage`](./packages/storage) | Pluggable client storage slots (`IndexedDBSlot`, `MemorySlot`, `HttpApiSlot`, `CustomSlot`, `ModeSwitchManager`) |
+| [`@masadora/core`](./packages/core) | Zero-dependency domain types, draw policies (`weighted-with-replacement`, `pool-without-replacement`, `guaranteed`, `pity`), `createStandardFinishes`, `isFullArtFinish`, odds summary & Monte Carlo simulator |
+| [`@masadora/engine`](./packages/engine) | Framework-agnostic shared WebGL GLSL foil shader, 0-RAF spring tilt, Canvas 2D burst VFX, procedural Web Audio SFX, and multi-tier `AssetPreloader` |
+| [`@masadora/react`](./packages/react) | SSR-safe React 18 & 19 HOC & UI (`CardEffectSurface`, `FullArtCardFrame`, `withCardEffects`, `AutoFitCardFrame`, `PackShowcase3D`, `TearablePack`, `PackOpeningStage`, `CollectorBinder`, `MasadoraProvider`) |
+| [`@masadora/storage`](./packages/storage) | Pluggable storage slots (`IndexedDBSlot`, `MemorySlot`, `HttpApiSlot`, `CustomSlot`, `ModeSwitchManager`) |
 | [`@masadora/server`](./packages/server) | Runtime-agnostic `GachaService` + Web Standard Fetch handler (Node, Cloudflare Workers, Next.js, NestJS) |
 | [`@masadora/server-adapters`](./packages/server-adapters) | Node 22 built-in `node:sqlite`, Cloudflare D1 batch adapter, and portable SQLite/PostgreSQL schemas |
 | [`masadora`](./packages/cli) | CLI for `init`, `art export`, `art verify`, `odds sim`, and `skills install` |
 
+---
+
 ## Quick Start
 
 ```bash
-# Install packages for a pure-browser card-pack / alt-art integration
+# Pure-browser card-pack & full-art alt-art integration
 pnpm add @masadora/core @masadora/engine @masadora/react @masadora/storage
 
-# Install Masadora Agent Skills into your workspace or agent home
-npx masadora skills install --target project
+# Or scaffold a new starter project
+npx masadora init my-card-packs --template standalone-browser
+
+# Export & verify WebP artwork derivatives (including transparent pack alpha check)
+npx masadora art export ./art-masters/series-1 --out ./public/art/masadora/series-1
+npx masadora art verify ./public/art/masadora/series-1 --alpha pack.webp
 ```
 
-## Development
+---
+
+## Development & Publishing
 
 ```bash
 pnpm install
-pnpm verify   # build + typecheck + vitest + SSR import check + publint
+pnpm lint      # Biome lint + format check
+pnpm verify    # build + typecheck + vitest + SSR import check + publint
 ```
+
+See [docs/publishing.md](./docs/publishing.md) for npm org setup, Trusted Publishing (OIDC), and release commands.
 
 ## License
 

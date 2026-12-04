@@ -38,6 +38,8 @@
     "test": "vitest run"
   },
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": ["masadora", "gacha", "server", "fetch-api", "cloudflare-workers", "nextjs", "nodejs"]
 }

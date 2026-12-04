@@ -236,6 +236,77 @@
     transform: scale(var(--msd-fit-scale, 1));
   }
 
+  /* ---------- Full-Art Bleed Frame & Legibility Scrims ---------- */
+  .msd-fullart-frame {
+    --msd-fullart-scrim-top: rgba(8, 12, 11, 0.34);
+    --msd-fullart-scrim-mid: rgba(8, 12, 11, 0.14);
+    --msd-fullart-scrim-bottom: rgba(8, 12, 11, 0.84);
+
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    isolation: isolate;
+  }
+
+  .msd-fullart-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .msd-fullart-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      var(--msd-fullart-scrim-top) 0%,
+      transparent 22%,
+      var(--msd-fullart-scrim-mid) 54%,
+      var(--msd-fullart-scrim-bottom) 86%,
+      rgba(5, 8, 7, 0.92) 100%
+    );
+  }
+
+  .msd-fullart-frame[data-msd-scrim="bottom"] .msd-fullart-scrim {
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      transparent 48%,
+      rgba(8, 12, 11, 0.56) 72%,
+      rgba(5, 8, 7, 0.9) 100%
+    );
+  }
+
+  .msd-fullart-frame[data-msd-scrim="dark"] .msd-fullart-scrim {
+    background: rgba(6, 10, 9, 0.42);
+  }
+
+  .msd-fullart-frame[data-msd-scrim="light"] .msd-fullart-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      transparent 35%,
+      rgba(255, 255, 255, 0.62) 78%,
+      rgba(255, 255, 255, 0.86) 100%
+    );
+  }
+
+  .msd-fullart-foreground {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+  }
+
   /* ---------- Zero-Spoiler Unknown Card Slot ---------- */
   .msd-unknown-slot {
     width: 100%;

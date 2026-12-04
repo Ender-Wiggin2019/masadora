@@ -27,6 +27,25 @@ public/art/masadora/
 | **Ark Nova** | `375 × 522` (scaled) | `0.718` | `373 × 298` (`~5:4`) | `375 × 522` (`0.718`) |
 | **Standard Poker / TCG** | `744 × 1039` | `0.716` | `4:3` | `63 / 88` |
 
+## Full-Art Composition Safe Zones (`fullArt: true`, Default)
+
+```text
++----------------------------------+  0%
+| [Cost]    Calm Top Band    [Tag] |  0%–18%  (keep soft sky/shadow behind corner badges)
+|                                  |
+|       HERO FOCAL SILHOUETTE      |  18%–62% (main subject, eyes/face, peak contrast)
+|                                  |
+|  - - - - Title / Ribbon - - - -  |  56%–68% (moderate contrast)
+|                                  |
+|     Calm Darker Atmosphere /     |  68%–100% (protected by <FullArtCardFrame scrim="dual">)
+|     Foreground Shadow Vignette   |           so rules text & bonuses remain crisp
++----------------------------------+ 100%
+```
+
+When `fullArt: true` (the default), composing the hero inside the 18%–62% vertical window allows the **same master illustration** to serve both:
+- **Full-Art Rainbow editions** (`<FullArtCardFrame enabled artUrl={...} />`), and
+- **Standard Window / Foil editions** (`object-position: 50% 24%`) without awkward head clipping — while still letting you supply a separate `<cardId>-normal.webp` crop whenever a card benefits from a distinct horizontal composition.
+
 ## Booster Pack Tear Seam Safe Zone
 
 `<TearablePack>` splits the pack horizontally at **17% from the top** (`clip-path: inset(17% 0 0 0)` vs `inset(0 0 83% 0)`).

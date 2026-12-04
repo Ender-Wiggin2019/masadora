@@ -18,7 +18,9 @@
     "verify": "pnpm build && pnpm typecheck && pnpm test && pnpm test:ssr && pnpm publint",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build && pnpm publint && changeset publish"
+    "release": "pnpm build && pnpm publint && changeset publish",
+    "publish:dry-run": "node scripts/publish-npm.mjs --dry-run",
+    "publish:npm": "node scripts/publish-npm.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",

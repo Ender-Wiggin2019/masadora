@@ -261,6 +261,70 @@ export function AutoFitCardFrame({
 }
 
 /**
+ * Full-bleed Full-Art framing layer for host cards.
+ * When `enabled` is true (default) and `artUrl` is present, renders edge-to-edge vertical
+ * artwork + configurable legibility scrim behind the host card's UI overlay (`children`) and
+ * exposes `data-masadora-full-art="true"` for lightweight host CSS overrides.
+ * When `enabled` is false (or `artUrl` is empty), renders `children` untouched.
+ */
+export type FullArtScrimPreset = "dual" | "bottom" | "dark" | "light" | "none";
+
+export interface FullArtCardFrameProps {
+  /** Enable full-bleed full-art mode (defaults to `true`). */
+  enabled?: boolean;
+  /** Full-bleed vertical artwork URL. */
+  artUrl?: string | null;
+  /** Accessible description for the artwork image. */
+  alt?: string;
+  /** CSS `object-position` to keep focal subjects clear of UI overlays (default: `"50% 24%"`). */
+  objectPosition?: string;
+  /** Legibility scrim preset protecting overlaid card titles/rules (default: `"dual"`). */
+  scrim?: FullArtScrimPreset;
+  /** Optional finish identifier mirrored to `data-masadora-finish`. */
+  finish?: string;
+  className?: string;
+  style?: React.CSSProperties;
+  children: React.ReactNode;
+}
+
+export function FullArtCardFrame({
+  enabled = true,
+  artUrl,
+  alt = "",
+  objectPosition = "50% 24%",
+  scrim = "dual",
+  finish,
+  className,
+  style,
+  children,
+}: FullArtCardFrameProps): React.JSX.Element {
+  if (!enabled || !artUrl) {
+    return <>{children}</>;
+  }
+
+  return (
+    <div
+      className={`msd-fullart-frame${className ? ` ${className}` : ""}`}
+      data-masadora-full-art="true"
+      data-msd-scrim={scrim}
+      data-masadora-finish={finish}
+      style={style}
+    >
+      <img
+        src={artUrl}
+        alt={alt}
+        className="msd-fullart-bg"
+        style={{ objectPosition }}
+        draggable={false}
+        decoding="async"
+      />
+      {scrim !== "none" ? <div className="msd-fullart-scrim" aria-hidden="true" /> : null}
+      <div className="msd-fullart-foreground">{children}</div>
+    </div>
+  );
+}
+
+/**
  * Zero-spoiler recessed placeholder for uncollected cards in binder or pool previews.
  */
 export interface UnknownCardSlotProps {
@@ -296,6 +360,8 @@ export function UnknownCardSlot({
   );
 }
 
+export type FullArtFrameConfig = Omit<FullArtCardFrameProps, "children">;
+
 export interface WithCardEffectsOptions<TProps> {
   aspectRatio?: string;
   borderRadius?: string;
@@ -303,11 +369,13 @@ export interface WithCardEffectsOptions<TProps> {
   baseHeight?: number;
   scaleCssVar?: string;
   resolveEffect?: (props: TProps) => EffectProfile | ShaderPresetId | undefined;
+  resolveFullArt?: (props: TProps) => FullArtFrameConfig | null | undefined;
   resolveBack?: (props: TProps) => React.ReactNode;
 }
 
 export interface InjectedCardEffectProps {
   masadoraEffect?: EffectProfile | ShaderPresetId;
+  masadoraFullArt?: FullArtFrameConfig | null;
   masadoraTilt?: boolean;
   masadoraLite?: boolean;
   masadoraFlipped?: boolean;
@@ -319,7 +387,8 @@ export interface InjectedCardEffectProps {
 
 /**
  * Higher-Order Component that wraps any existing game card component with
- * Masadora's 3D spring tilt, shared WebGL holographic foil shader, and auto-fit scaling.
+ * Masadora's 3D spring tilt, shared WebGL holographic foil shader, optional Full-Art frame,
+ * and auto-fit scaling.
  */
 export function withCardEffects<TProps extends object>(
   WrappedCard: React.ComponentType<TProps>,
@@ -330,6 +399,7 @@ export function withCardEffects<TProps extends object>(
   const Enhanced: React.FC<TProps & InjectedCardEffectProps> = (allProps) => {
     const {
       masadoraEffect,
+      masadoraFullArt,
       masadoraTilt = true,
       masadoraLite = false,
       masadoraFlipped = false,
@@ -341,6 +411,8 @@ export function withCardEffects<TProps extends object>(
     } = allProps;
     const innerProps = rest as TProps;
     const effect = masadoraEffect ?? options.resolveEffect?.(innerProps);
+    const fullArt =
+      masadoraFullArt !== undefined ? masadoraFullArt : options.resolveFullArt?.(innerProps);
     const back = options.resolveBack?.(innerProps);
     const aspectRatio =
       options.aspectRatio ??
@@ -348,7 +420,12 @@ export function withCardEffects<TProps extends object>(
         ? `${options.baseWidth} / ${options.baseHeight}`
         : undefined);
 
-    const cardNode = <WrappedCard {...innerProps} />;
+    const rawCardNode = <WrappedCard {...innerProps} />;
+    const cardNode = fullArt ? (
+      <FullArtCardFrame {...fullArt}>{rawCardNode}</FullArtCardFrame>
+    ) : (
+      rawCardNode
+    );
     const content =
       options.baseWidth && options.baseHeight ? (
         <AutoFitCardFrame

@@ -38,6 +38,16 @@
     "test": "vitest run"
   },
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "masadora",
+    "indexeddb",
+    "storage",
+    "gacha",
+    "collectible-cards",
+    "local-first",
+    "offline"
+  ]
 }

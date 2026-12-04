@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   AutoFitCardFrame,
   CardEffectSurface,
+  FullArtCardFrame,
   MasadoraProvider,
   UnknownCardSlot,
   useEquippedEdition,
@@ -46,6 +47,23 @@ describe("@masadora/react SSR and HOC rendering", () => {
 
     const unknownHtml = renderToStaticMarkup(<UnknownCardSlot badge="401" />);
     expect(unknownHtml).toContain("401");
+
+    const fullArtHtml = renderToStaticMarkup(
+      <FullArtCardFrame artUrl="/art/401.webp" finish="full-art" scrim="dual">
+        <SampleCard name="Cheetah Full Art" />
+      </FullArtCardFrame>,
+    );
+    expect(fullArtHtml).toContain('data-masadora-full-art="true"');
+    expect(fullArtHtml).toContain('src="/art/401.webp"');
+    expect(fullArtHtml).toContain("msd-fullart-scrim");
+
+    const disabledFullArtHtml = renderToStaticMarkup(
+      <FullArtCardFrame enabled={false} artUrl="/art/401.webp">
+        <SampleCard name="Plain Cheetah" />
+      </FullArtCardFrame>,
+    );
+    expect(disabledFullArtHtml).not.toContain("msd-fullart-frame");
+    expect(disabledFullArtHtml).toContain("Plain Cheetah");
   });
 
   it("provides SSR-safe MasadoraProvider context", () => {

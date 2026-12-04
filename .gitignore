@@ -10,6 +10,9 @@ coverage/
 *.tgz
 .env
 .env.local
+.local-tarballs/
+*.local.md
+.npm-credentials*
 packages/cli/skills/
 packages/cli/templates/
 

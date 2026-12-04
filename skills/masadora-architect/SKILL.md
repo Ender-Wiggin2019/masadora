@@ -27,7 +27,8 @@ Do **not** dump generic placeholder UI. Bring creative craft inspired by the hos
 2. **Curated Series & Packs**:
    - For a new integration on a large catalog (100+ cards), propose a sharp, memorable **Series 1** pack (8–16 iconic cards) or 2–4 thematic packs (e.g., Core / Rare / Spell / Biome) rather than trying to illustrate 500 cards at once.
    - Give each pack a memorable title, subtitle, pack accent color, and clear collector identity.
-3. **Craftsmanship & Finish Tiers**:
+3. **Craftsmanship, Full-Art & Finish Tiers**:
+   - **Full-Art is ON by default**: Use `createStandardFinishes({ fullArt: true })` (the default!) so every pack includes a showstopping **Hyper-Prismatic Full-Art (`full-art` / `rainbow`)** tier alongside base/foil tiers — unless the user explicitly asks for window-only art (`fullArt: false`).
    - Map domain finishes/rarities to Masadora's WebGL shader presets (`matte`, `satin`, `holo`, `cosmos`, `mythic`, `prism`, `rainbow`) via `createEffectProfile()`.
    - Decide draw policy (`pool-without-replacement` for collectible alt-art unlocking with serial numbers, or `weighted-with-replacement` + `altChance` / `pity` for classic pack-ripping).
 4. **Rewarding Progression Loop**:
@@ -48,8 +49,9 @@ Read [references/integration-modes.md](references/integration-modes.md) to pick 
 ### Implementation Checklist
 1. Import `@masadora/react/styles.css` once at app root (it lives inside `@layer masadora` with `--msd-*` tokens and won't break Tailwind or host CSS).
 2. Create a strongly-typed `masadora.config.ts` using `defineMasadoraConfig()`.
-3. Wrap the host card component cleanly:
+3. Wrap the host card component cleanly (with **Full-Art support ON by default**):
    - Use `<AutoFitCardFrame baseWidth={...} baseHeight={...} scaleCssVar="...">` for fixed-pixel host cards.
+   - Use `<FullArtCardFrame enabled={isFullArtFinish(finish)} artUrl={artUrl} scrim="dual">` (or `withCardEffects(..., { resolveFullArt })`) to provide edge-to-edge full-bleed art + legibility scrims, and add 2–3 lines of host CSS scoped under `[data-masadora-full-art="true"]` so the host card's opaque inner boxes turn translucent and typography turns high-contrast white/cream.
    - Wrap with `<CardEffectSurface effect={...} lite={isGridThumbnail}>` or `withCardEffects()`.
    - Always pass `lite={true}` in dense binder/catalog grids so WebGL only activates on hover, detail inspection, or pack reveal.
 4. Wire `<MasadoraProvider config={...} slot={...}>` at app root (SSR-safe!).

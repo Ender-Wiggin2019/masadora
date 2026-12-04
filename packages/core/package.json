@@ -35,6 +35,18 @@
     "test": "vitest run"
   },
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "masadora",
+    "gacha",
+    "card-pack",
+    "tcg",
+    "collectible-cards",
+    "full-art",
+    "alt-art",
+    "probability",
+    "typescript"
+  ]
 }

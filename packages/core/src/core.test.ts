@@ -4,8 +4,11 @@ import {
   EFFECT_PRESETS,
   type PackDefinition,
   createEffectProfile,
+  createStandardFinishes,
+  defineMasadoraConfig,
   drawPack,
   getRemainingPool,
+  isFullArtFinish,
   resolveCardRevealTiming,
   simulatePackOdds,
   summarizePackOdds,
@@ -121,5 +124,24 @@ describe("@masadora/core draw engine", () => {
       flipMs: 0,
       hasBreakthrough: false,
     });
+  });
+
+  it("enables full-art finishes by default and supports opt-out", () => {
+    const defaultFinishes = createStandardFinishes();
+    expect(defaultFinishes.map((f) => f.id)).toEqual(["print", "foil", "full-art"]);
+    expect(defaultFinishes[2]?.isFullArt).toBe(true);
+    expect(isFullArtFinish("full-art")).toBe(true);
+    expect(isFullArtFinish("print")).toBe(false);
+
+    const windowOnly = createStandardFinishes({ fullArt: false });
+    expect(windowOnly.map((f) => f.id)).toEqual(["print", "foil"]);
+
+    const cfg = defineMasadoraConfig({
+      appId: "fullart-default",
+      appName: "FullArt Default",
+      catalog: sampleCatalog,
+      packs: [{ id: "p1", name: "P1", cost: 10, cardsPerPack: 1 }],
+    });
+    expect(cfg.fullArt).toBe(true);
   });
 });

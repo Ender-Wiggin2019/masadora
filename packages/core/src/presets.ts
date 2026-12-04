@@ -1,4 +1,4 @@
-import type { EffectProfile, ShaderPresetId } from "./types.js";
+import type { EffectProfile, FinishTier, ShaderPresetId } from "./types.js";
 
 /**
  * Built-in 7-tier collector craftsmanship presets distilled from Greed Island & SETI.
@@ -198,4 +198,70 @@ export function resolveDefaultEffect(finish: string): EffectProfile {
     return EFFECT_PRESETS.satin;
   }
   return EFFECT_PRESETS.matte;
+}
+
+/**
+ * Returns true when a finish key or resolved EffectProfile represents a Full-Art edition.
+ */
+export function isFullArtFinish(
+  finish: string | null | undefined,
+  profile?: EffectProfile,
+): boolean {
+  if (profile?.isFullArt) return true;
+  if (!finish) return false;
+  const key = finish.toLowerCase();
+  return (
+    key === "full-art" || key === "full" || key === "fullart" || key === "alt" || key === "rainbow"
+  );
+}
+
+export interface StandardFinishOptions {
+  /** Include the Hyper-Prismatic Full-Art edition tier (default: `true`). */
+  fullArt?: boolean;
+  printWeight?: number;
+  foilWeight?: number;
+  fullArtWeight?: number;
+  labels?: {
+    print?: string;
+    foil?: string;
+    fullArt?: string;
+  };
+}
+
+/**
+ * Builds Masadora's default collector finish hierarchy.
+ * Full-Art (`full-art` / Hyper-Prismatic Rainbow) is enabled by default (`fullArt = true`);
+ * pass `{ fullArt: false }` to opt out into window-only editions.
+ */
+export function createStandardFinishes(options: StandardFinishOptions = {}): readonly FinishTier[] {
+  const includeFullArt = options.fullArt ?? true;
+  const tiers: FinishTier[] = [
+    {
+      id: "print",
+      weight: options.printWeight ?? (includeFullArt ? 70 : 78),
+      label: options.labels?.print ?? "典藏版",
+      isAltArt: false,
+      isFullArt: false,
+      effectId: "prism",
+    },
+    {
+      id: "foil",
+      weight: options.foilWeight ?? 22,
+      label: options.labels?.foil ?? "星辉金箔",
+      isAltArt: false,
+      isFullArt: false,
+      effectId: "holo",
+    },
+  ];
+  if (includeFullArt) {
+    tiers.push({
+      id: "full-art",
+      weight: options.fullArtWeight ?? 8,
+      label: options.labels?.fullArt ?? "极光全幅异画",
+      isAltArt: true,
+      isFullArt: true,
+      effectId: "rainbow",
+    });
+  }
+  return tiers;
 }

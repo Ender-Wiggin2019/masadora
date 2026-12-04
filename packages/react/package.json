@@ -45,6 +45,19 @@
     "test": "vitest run"
   },
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "masadora",
+    "react",
+    "webgl",
+    "holographic",
+    "foil",
+    "full-art",
+    "gacha",
+    "card-pack",
+    "tcg",
+    "hoc"
+  ]
 }

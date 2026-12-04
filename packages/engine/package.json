@@ -38,6 +38,18 @@
     "test": "vitest run"
   },
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "masadora",
+    "webgl",
+    "glsl",
+    "holographic",
+    "foil",
+    "card-effects",
+    "spring-physics",
+    "vfx",
+    "preloader"
+  ]
 }
