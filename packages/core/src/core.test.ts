@@ -7,10 +7,14 @@ import {
   createStandardFinishes,
   defineMasadoraConfig,
   drawPack,
+  effectRank,
   getRemainingPool,
   isFullArtFinish,
+  planRevealOrder,
   resolveCardRevealTiming,
+  resolveRarityTell,
   simulatePackOdds,
+  summarizeOpeningEffects,
   summarizePackOdds,
 } from "./index.js";
 
@@ -143,5 +147,32 @@ describe("@masadora/core draw engine", () => {
       packs: [{ id: "p1", name: "P1", cost: 10, cardsPerPack: 1 }],
     });
     expect(cfg.fullArt).toBe(true);
+  });
+
+  it("ranks effects, orders reveal-all worst-to-best, and summarizes an opening", () => {
+    const { matte, satin, holo, mythic, rainbow } = EFFECT_PRESETS;
+    expect(effectRank(rainbow)).toBe(5);
+    expect(effectRank(mythic)).toBe(4);
+    expect(effectRank(matte)).toBe(0);
+
+    const pulled = [mythic, matte, rainbow, holo, matte];
+    expect(planRevealOrder(pulled)).toEqual([1, 4, 3, 0, 2]);
+
+    const summary = summarizeOpeningEffects(pulled);
+    expect(summary.best).toBe(rainbow);
+    expect(summary.bestIndex).toBe(2);
+    expect(summary.buckets.map((b) => `${b.effect.id}x${b.count}`)).toEqual([
+      "rainbowx1",
+      "mythicx1",
+      "holox1",
+      "mattex2",
+    ]);
+    expect(summarizeOpeningEffects([]).best).toBeNull();
+
+    expect(resolveRarityTell(mythic, "none")).toBe("none");
+    expect(resolveRarityTell(mythic, "subtle")).toBe("pulse");
+    expect(resolveRarityTell(holo, "subtle")).toBe("none");
+    expect(resolveRarityTell(satin, "full")).toBe("glow");
+    expect(resolveRarityTell(matte, "full")).toBe("none");
   });
 });

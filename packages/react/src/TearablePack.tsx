@@ -19,6 +19,14 @@ export interface TearablePackProps {
   width?: number | string;
   tearHint?: string;
   autoTearLabel?: string;
+  /**
+   * Rarity "pack tell": while charging, the aura and mouth light shift to this
+   * color and the shake intensifies with `tellLevel` (0-3).
+   */
+  tellColor?: string;
+  tellLevel?: 0 | 1 | 2 | 3;
+  /** Focus the pack on mount so Enter / Space tears it (default true). */
+  autoFocus?: boolean;
   onTear: () => void;
   onCrackle?: (progress: number, point?: TearPoint) => void;
   onTouchPack?: () => void;
@@ -47,6 +55,9 @@ export function TearablePack({
   width = "min(270px, 68vw)",
   tearHint = "横向滑动封口撕开卡包",
   autoTearLabel = "一键撕开",
+  tellColor,
+  tellLevel = 0,
+  autoFocus = true,
   onTear,
   onCrackle,
   onTouchPack,
@@ -96,6 +107,17 @@ export function TearablePack({
     });
     return controller.attach(el);
   }, [phase]);
+
+  useEffect(() => {
+    if (!autoFocus) return;
+    const el = stageRef.current;
+    if (!el || typeof el.focus !== "function") return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch {
+      el.focus();
+    }
+  }, [autoFocus]);
 
   useEffect(() => {
     return () => {
@@ -228,6 +250,7 @@ export function TearablePack({
         data-tearable="true"
         data-compressing={compressing ? "true" : "false"}
         data-dir={tearDir < 0 ? "rtl" : "ltr"}
+        data-tell={tellColor ? String(tellLevel) : undefined}
         role="button"
         tabIndex={phase === "sealed" ? 0 : -1}
         aria-label={tearHint}
@@ -240,10 +263,13 @@ export function TearablePack({
           width,
           cursor: phase === "sealed" ? "grab" : "default",
           ["--msd-pack-accent" as string]: accentColor,
+          ["--msd-pack-tell" as string]: tellColor ?? accentColor,
+          ["--msd-shake-amp" as string]: `${(1 + (tellColor ? tellLevel : 0) * 0.9).toFixed(2)}px`,
           ...(coverUrl ? { ["--msd-pack-mask" as string]: `url("${coverUrl}")` } : {}),
         }}
       >
         <div className="msd-pack-aura" aria-hidden="true" />
+        <div className="msd-pack-mouth-light" aria-hidden="true" />
         <div className="msd-pack-3d">
           <div className="msd-pack-sleeve">
             <div className="msd-pack-body">

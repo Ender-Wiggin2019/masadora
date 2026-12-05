@@ -1,6 +1,7 @@
 import { SpringTiltController, defaultPreloader } from "@masadora/engine";
 import type React from "react";
 import { useEffect, useRef } from "react";
+import { useQualityProfile } from "./quality.js";
 
 export interface PackShowcase3DProps {
   /** Transparent booster pack PNG/WebP URL (also drives metallic silhouette mask). */
@@ -32,6 +33,7 @@ export function PackShowcase3D({
   ariaLabel,
 }: PackShowcase3DProps): React.JSX.Element {
   const stageRef = useRef<HTMLDivElement>(null);
+  const quality = useQualityProfile();
 
   useEffect(() => {
     if (coverUrl) void defaultPreloader.warmShared(coverUrl, "high");
@@ -54,6 +56,7 @@ export function PackShowcase3D({
       ref={stageRef}
       className={`msd-pack-stage${className ? ` ${className}` : ""}`}
       data-tearable="false"
+      data-msd-quality={quality.tier}
       style={{
         width,
         ["--msd-pack-accent" as string]: accentColor,

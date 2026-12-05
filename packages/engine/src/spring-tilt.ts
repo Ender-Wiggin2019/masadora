@@ -55,6 +55,7 @@ export class SpringTiltController {
   private op = 0;
   private top = 0;
   private hovering = false;
+  private paused = false;
   private raf = 0;
   private lastPaintMs = Number.NEGATIVE_INFINITY;
   private cleanupListeners: (() => void) | null = null;
@@ -92,7 +93,7 @@ export class SpringTiltController {
       this.applyVars(50, 50, this.options.baseOpacity, 0, 0, true);
       return;
     }
-    if (this.isContinuous() && !prevContinuous) {
+    if (this.isContinuous() && !prevContinuous && !this.paused) {
       this.startLoop();
     } else if (!this.isContinuous() && !this.hovering && !this.raf) {
       this.applyVars(this.px, this.py, this.op, 0, 1, true);
@@ -111,7 +112,12 @@ export class SpringTiltController {
       if (typeof document === "undefined") return;
       if (document.hidden) {
         this.stopLoop();
-      } else if (this.options.enabled && !prefersReducedMotion() && this.isContinuous()) {
+      } else if (
+        this.options.enabled &&
+        !this.paused &&
+        !prefersReducedMotion() &&
+        this.isContinuous()
+      ) {
         this.startLoop();
       }
     };
@@ -138,7 +144,7 @@ export class SpringTiltController {
 
     if (!this.options.enabled || prefersReducedMotion()) {
       this.applyVars(50, 50, this.options.baseOpacity, 0, 0, true);
-    } else if (this.isContinuous()) {
+    } else if (this.isContinuous() && !this.paused) {
       this.startLoop();
     } else {
       this.applyVars(50, 50, this.options.baseOpacity, 0, 1, true);
@@ -152,6 +158,25 @@ export class SpringTiltController {
     this.cleanupListeners?.();
     this.cleanupListeners = null;
     this.element = null;
+  }
+
+  /**
+   * Pause/resume continuous (ambient) animation, e.g. while the card is
+   * scrolled offscreen. Pointer interaction still wakes the loop.
+   */
+  public setPaused(paused: boolean): void {
+    if (this.paused === paused) return;
+    this.paused = paused;
+    if (!this.element) return;
+    if (paused) {
+      if (!this.hovering) this.stopLoop();
+    } else if (this.options.enabled && !prefersReducedMotion() && this.isContinuous()) {
+      this.startLoop();
+    }
+  }
+
+  public isPaused(): boolean {
+    return this.paused;
   }
 
   public inspectAt(xPercent: number, yPercent: number): void {
@@ -244,7 +269,11 @@ export class SpringTiltController {
 
       let tiltScale = 1;
       const { phase, baseOpacity, showcase, autoShimmer, idleWobble } = this.options;
-      if (showcase && !this.hovering) {
+      if (this.paused && !this.hovering) {
+        this.tx = 50;
+        this.ty = 50;
+        this.top = baseOpacity;
+      } else if (showcase && !this.hovering) {
         const t = now * 0.0014 + phase;
         this.tx = 50 + Math.cos(t) * 34;
         this.ty = 50 + Math.sin(t * 1.3) * 28;
@@ -270,7 +299,7 @@ export class SpringTiltController {
 
       this.applyVars(this.px, this.py, this.op, now, tiltScale, false);
 
-      const continuous = this.isContinuous();
+      const continuous = this.isContinuous() && !this.paused;
       const settled =
         !this.hovering &&
         !continuous &&

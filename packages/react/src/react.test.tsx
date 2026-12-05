@@ -1,4 +1,5 @@
-import { defineMasadoraConfig } from "@masadora/core";
+import { EFFECT_PRESETS, type OpeningRecord, defineMasadoraConfig } from "@masadora/core";
+import { QualityManager } from "@masadora/engine";
 import { createLocalSlot, createMemorySnapshotStore } from "@masadora/storage";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -8,6 +9,10 @@ import {
   CardEffectSurface,
   FullArtCardFrame,
   MasadoraProvider,
+  MasadoraQualityProvider,
+  PackOpeningStage,
+  QualityPicker,
+  QualitySuggestionBanner,
   UnknownCardSlot,
   useEquippedEdition,
   withCardEffects,
@@ -80,5 +85,68 @@ describe("@masadora/react SSR and HOC rendering", () => {
       </MasadoraProvider>,
     );
     expect(html).toContain("none");
+  });
+
+  it("renders PackOpeningStage and quality-tier surfaces on SSR at the top tier", () => {
+    const opening: OpeningRecord = {
+      openingId: "o1",
+      idempotencyKey: "k1",
+      packId: "p1",
+      packName: "Series 1",
+      cost: 0,
+      source: "free",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      cards: [
+        { cardId: "401", finish: "print", packId: "p1" },
+        { cardId: "402", finish: "full-art", packId: "p1", isAltArt: true },
+      ],
+    };
+    const html = renderToStaticMarkup(
+      <PackOpeningStage
+        opening={opening}
+        renderCard={(ed) => <span>{ed.cardId}</span>}
+        renderCardBack={() => <span>BACK</span>}
+        onClose={() => {}}
+      />,
+    );
+    expect(html).toContain("msd-opening-overlay");
+    expect(html).toContain('data-msd-quality="ultra"');
+    expect(html).toContain('data-stage="sealed"');
+
+    const lowHtml = renderToStaticMarkup(
+      <CardEffectSurface effect={EFFECT_PRESETS.holo} quality="low">
+        <span>Low</span>
+      </CardEffectSurface>,
+    );
+    expect(lowHtml).toContain("msd-css-foil");
+    expect(lowHtml).not.toContain("msd-foil-canvas");
+    expect(lowHtml).toContain("msd-card-shadow");
+  });
+
+  it("only shows the quality prompt after a suggestion and lets the player decide", () => {
+    const data = new Map<string, string>();
+    const manager = new QualityManager({
+      storage: {
+        getItem: (k) => data.get(k) ?? null,
+        setItem: (k, v) => void data.set(k, v),
+        removeItem: (k) => void data.delete(k),
+      },
+      signals: () => ({}),
+      watchFoilContextLoss: false,
+    });
+    const render = () =>
+      renderToStaticMarkup(
+        <MasadoraQualityProvider manager={manager}>
+          <QualitySuggestionBanner />
+          <QualityPicker />
+        </MasadoraQualityProvider>,
+      );
+    expect(render()).not.toContain("msd-quality-banner");
+    expect(manager.getTier()).toBe("ultra");
+    manager.suggest("fps", { fps: 31 });
+    expect(manager.getTier()).toBe("ultra");
+    // SSR uses the server snapshot; check the client-side state directly.
+    expect(manager.getSuggestion()?.to).toBe("high");
+    expect(render()).toContain("msd-quality-picker");
   });
 });

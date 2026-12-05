@@ -1,0 +1,177 @@
+:root {
+  color-scheme: dark;
+  font-family: "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 50% 0%, #1c2522, #090d0c 70%);
+  color: #f3ecd8;
+}
+
+.pg-shell {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pg-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pg-header h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+
+.pg-header p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.pg-fps {
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pg-btn {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pg-btn[data-primary="true"] {
+  border-color: rgba(255, 224, 138, 0.6);
+  background: linear-gradient(135deg, #f3c864, #d49635);
+  color: #191308;
+  font-weight: 700;
+}
+
+.pg-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.pg-select select {
+  background: #141a18;
+  color: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.pg-binder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 22px;
+  padding: 8px 4px;
+}
+
+/* demo card face */
+.pg-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 7%;
+  display: flex;
+  flex-direction: column;
+  gap: 6%;
+  color: #fff8e8;
+  background: linear-gradient(160deg, #26302c, #0f1513 70%);
+  container-type: inline-size;
+}
+
+.pg-card[data-full="true"] {
+  background: transparent;
+}
+
+.pg-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 6.2cqi;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+.pg-card-tier {
+  font-size: 4.6cqi;
+  padding: 0.6cqi 2.4cqi;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 70%, transparent);
+  color: color-mix(in srgb, var(--pg-accent) 60%, white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 64%;
+}
+
+.pg-card-window {
+  flex: 1;
+  border-radius: 4%;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--pg-accent) 60%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.pg-card-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pg-card-spacer {
+  flex: 1;
+}
+
+.pg-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqi;
+}
+
+.pg-card-text strong {
+  font-size: 9.5cqi;
+  letter-spacing: 0.06em;
+}
+
+.pg-card-text span {
+  font-size: 5.4cqi;
+  opacity: 0.72;
+  letter-spacing: 0.08em;
+}
+
+.pg-back {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}

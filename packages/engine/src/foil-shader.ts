@@ -19,6 +19,7 @@ import type { ShaderPresetId } from "@masadora/core";
 
 const TEX_W = 240;
 const TEX_H = 345;
+const MAX_FOIL_SCALE = 2;
 
 const VERT_SRC = `
 attribute vec2 a_pos;
@@ -38,6 +39,8 @@ uniform float u_intensity;
 uniform float u_tier;   // 0 matte, 1 satin, 2 holo, 3 cosmos, 4 mythic, 5 prism
 uniform float u_full;   // 0 normal, 1 rainbow full-art
 uniform float u_time;
+uniform float u_detail; // 0 basic (low/medium tiers), 1 full detail
+uniform float u_ignite; // 0..1 one-shot reveal ignition sweep progress (0 = off)
 
 vec3 spectrum(float t) {
   return 0.54 + 0.46 * cos(6.28318 * (t + vec3(0.00, 0.33, 0.67)));
@@ -65,6 +68,12 @@ float starField(vec2 uv, float scale, vec2 shift, float time) {
   return (core + crossStar * 0.72) * twinkle;
 }
 
+float igniteBand(vec2 uv) {
+  if (u_ignite <= 0.001 || u_ignite >= 0.999) return 0.0;
+  float d = (uv.x * 0.8 + uv.y * 0.6) - mix(-0.35, 1.75, u_ignite);
+  return exp(-d * d * 38.0);
+}
+
 void main() {
   vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);
   vec2 p = u_pointer;
@@ -84,7 +93,8 @@ void main() {
     float grain = 0.94 + 0.06 * sin(uv.x * 110.0) * cos(uv.y * 110.0);
     col = vec3(1.0, 0.96, 0.87) * grain;
     alpha = (beam * 0.16 + subBeam * 0.06 + spot * 0.16) * (0.28 + active * 0.72);
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.34));
+    float ig0 = igniteBand(uv);
+    gl_FragColor = vec4(mix(col, vec3(1.0), ig0 * 0.6), clamp(max(alpha, ig0 * 0.42), 0.0, 0.5));
     return;
   }
 
@@ -93,7 +103,8 @@ void main() {
     vec3 iceBlue = mix(vec3(0.46, 0.82, 1.0), vec3(0.90, 0.97, 1.0), beam);
     col = iceBlue * brush;
     alpha = (beam * 0.30 + subBeam * 0.16 + spot * 0.16) * (0.30 + active * 0.70);
-    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.46));
+    float ig1 = igniteBand(uv);
+    gl_FragColor = vec4(mix(col, vec3(0.92, 0.98, 1.0), ig1 * 0.6), clamp(max(alpha, ig1 * 0.55), 0.0, 0.6));
     return;
   }
 
@@ -133,8 +144,8 @@ void main() {
   col += prism * holoMask * (u_full > 0.5 ? 1.28 : 1.22);
   alpha += holoMask * holoStrength * (0.32 + active * 0.68);
 
-  // 3. Procedural Etched Guilloche Micro-Ridges
-  if (u_full > 0.5 || u_tier > 1.5) {
+  // 3. Procedural Etched Guilloche Micro-Ridges (full detail only)
+  if (u_detail > 0.5 && (u_full > 0.5 || u_tier > 1.5)) {
     float waveA = sin(uv.y * 92.0 + sin(uv.x * 26.0) * 2.2);
     float waveB = sin(uv.x * 78.0 - cos(uv.y * 22.0) * 1.8);
     float ridge = smoothstep(0.58, 0.98, 0.5 + 0.28 * waveA + 0.22 * waveB);
@@ -147,7 +158,9 @@ void main() {
   // 4. Multi-Depth Sparkle Glints
   if (u_full > 0.5 || u_tier > 1.5) {
     float s1 = starField(uv, 8.2, (p - 0.5) * 0.92 + vec2(u_time * 0.04, 0.0), u_time);
-    float s2 = starField(uv, 13.4, -(p - 0.5) * 1.28 - vec2(0.0, u_time * 0.03), u_time * 1.25 + 3.0);
+    float s2 = u_detail > 0.5
+      ? starField(uv, 13.4, -(p - 0.5) * 1.28 - vec2(0.0, u_time * 0.03), u_time * 1.25 + 3.0)
+      : 0.0;
     float stars = clamp(s1 + s2 * (u_tier > 4.5 ? 0.42 : 0.84), 0.0, 1.0);
     vec3 starCol = u_full > 0.5
       ? mix(vec3(1.0), spectrum(uv.x + uv.y + u_time * 0.35), 0.58)
@@ -190,6 +203,14 @@ void main() {
     alpha = max(alpha, border * (0.48 + active * 0.40));
   }
 
+  // 7. One-shot reveal ignition: a hot diagonal band sweeps across the foil.
+  float band = igniteBand(uv);
+  if (band > 0.0) {
+    vec3 hot = u_full > 0.5 ? spectrum(uv.y * 1.4 + u_ignite * 2.0) : mix(prism, vec3(1.0), 0.55);
+    col = mix(col, hot * 1.4, band * 0.85);
+    alpha = max(alpha, band * 0.72);
+  }
+
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), clamp(alpha, 0.0, 0.78));
 }
 `;
@@ -213,6 +234,8 @@ interface SharedWebGLEngine {
   uTier: WebGLUniformLocation | null;
   uFull: WebGLUniformLocation | null;
   uTime: WebGLUniformLocation | null;
+  uDetail: WebGLUniformLocation | null;
+  uIgnite: WebGLUniformLocation | null;
 }
 
 export interface FoilRenderParams {
@@ -222,6 +245,10 @@ export interface FoilRenderParams {
   shader?: ShaderPresetId;
   isFull?: boolean;
   time?: number;
+  /** 0 = basic shader (cheaper), 1 = full detail (default). */
+  detail?: 0 | 1;
+  /** 0..1 reveal ignition sweep progress; omit or 0 when idle. */
+  ignite?: number;
 }
 
 function compileShader(
@@ -241,11 +268,16 @@ function compileShader(
 }
 
 function createSharedEngine(canvas: HTMLCanvasElement): SharedWebGLEngine | null {
+  // preserveDrawingBuffer stays false: each frame is copied into the target 2D
+  // canvas synchronously right after drawArrays, so the buffer never needs to
+  // survive compositing (true forces an extra buffer copy on many mobile GPUs).
   const gl = canvas.getContext("webgl", {
     alpha: true,
     premultipliedAlpha: false,
     antialias: false,
-    preserveDrawingBuffer: true,
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: false,
     powerPreference: "high-performance",
   });
   if (!gl) return null;
@@ -301,11 +333,26 @@ function createSharedEngine(canvas: HTMLCanvasElement): SharedWebGLEngine | null
     uTier: gl.getUniformLocation(program, "u_tier"),
     uFull: gl.getUniformLocation(program, "u_full"),
     uTime: gl.getUniformLocation(program, "u_time"),
+    uDetail: gl.getUniformLocation(program, "u_detail"),
+    uIgnite: gl.getUniformLocation(program, "u_ignite"),
   };
 }
 
 let sharedEngine: SharedWebGLEngine | null = null;
 let engineInitAttempted = false;
+let contextLossCount = 0;
+const contextLossListeners = new Set<(lossCount: number) => void>();
+
+/**
+ * Subscribe to shared foil context loss (e.g. GPU reset, too many contexts on a
+ * low-memory phone). Quality managers use this to step the tier down.
+ */
+export function onFoilContextLost(listener: (lossCount: number) => void): () => void {
+  contextLossListeners.add(listener);
+  return () => {
+    contextLossListeners.delete(listener);
+  };
+}
 
 function getSharedEngine(): SharedWebGLEngine | null {
   if (engineInitAttempted) return sharedEngine;
@@ -319,6 +366,14 @@ function getSharedEngine(): SharedWebGLEngine | null {
     canvas.addEventListener("webglcontextlost", (event) => {
       event.preventDefault();
       sharedEngine = null;
+      contextLossCount += 1;
+      for (const listener of contextLossListeners) {
+        try {
+          listener(contextLossCount);
+        } catch {
+          /* ignore listener failures */
+        }
+      }
     });
     canvas.addEventListener("webglcontextrestored", () => {
       sharedEngine = createSharedEngine(canvas);
@@ -334,7 +389,13 @@ function drawFallback2D(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
-  { px, py, intensity, shader, isFull }: Required<Omit<FoilRenderParams, "time">>,
+  {
+    px,
+    py,
+    intensity,
+    shader,
+    isFull,
+  }: Required<Omit<FoilRenderParams, "time" | "detail" | "ignite">>,
 ): void {
   ctx.clearRect(0, 0, width, height);
   if (intensity <= 0.01 && !isFull) return;
@@ -422,7 +483,16 @@ export function renderFoilToCanvas(
   }
 
   const { gl, program, canvas: glCanvas } = engine;
-  gl.viewport(0, 0, TEX_W, TEX_H);
+  // Render at the target's resolution into the bottom-left corner of the shared
+  // drawing buffer (grown on demand), then copy that sub-rect. Tiers with a
+  // smaller foilScale therefore also shade fewer fragments.
+  const w = Math.max(1, Math.min(width, Math.round(TEX_W * MAX_FOIL_SCALE)));
+  const h = Math.max(1, Math.min(height, Math.round(TEX_H * MAX_FOIL_SCALE)));
+  if (glCanvas.width < w || glCanvas.height < h) {
+    glCanvas.width = Math.max(glCanvas.width, w);
+    glCanvas.height = Math.max(glCanvas.height, h);
+  }
+  gl.viewport(0, 0, w, h);
   gl.useProgram(program);
   gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
@@ -432,17 +502,23 @@ export function renderFoilToCanvas(
   gl.uniform1f(engine.uTier, mapping.tier);
   gl.uniform1f(engine.uFull, isFull ? 1.0 : 0.0);
   gl.uniform1f(engine.uTime, time);
+  gl.uniform1f(engine.uDetail, params.detail ?? 1);
+  gl.uniform1f(engine.uIgnite, params.ignite ?? 0);
 
   gl.drawArrays(gl.TRIANGLES, 0, 6);
 
   ctx.clearRect(0, 0, width, height);
-  ctx.drawImage(glCanvas, 0, 0, width, height);
+  ctx.drawImage(glCanvas, 0, glCanvas.height - h, w, h, 0, 0, width, height);
   targetCanvas.dataset.painted = "true";
   return true;
 }
 
-export function getFoilCanvasSize(): { readonly width: number; readonly height: number } {
-  return { width: TEX_W, height: TEX_H };
+/**
+ * Foil texture size for a quality `scale` (1 = 240x345 base, clamped to 0.5..2).
+ */
+export function getFoilCanvasSize(scale = 1): { readonly width: number; readonly height: number } {
+  const s = Math.max(0.5, Math.min(MAX_FOIL_SCALE, Number.isFinite(scale) ? scale : 1));
+  return { width: Math.round(TEX_W * s), height: Math.round(TEX_H * s) };
 }
 
 /** Test helper to reset the lazy WebGL singleton between tests. */

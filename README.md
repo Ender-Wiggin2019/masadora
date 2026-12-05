@@ -113,7 +113,8 @@ export function CollectibleGameCard({ card, artUrl, finish, lite }: Props) {
 ## Architecture & Performance Highlights
 
 - **Single Shared WebGL GLSL Context**: One offscreen WebGL context paints 7 craftsmanship presets (`matte`, `satin`, `holo`, `cosmos`, `mythic`, `prism`, `rainbow`) across unlimited cards, with `webglcontextlost`/`restored` recovery and Canvas 2D fallback.
-- **0-RAF Idle Physics**: `SpringTiltController` sleeps at zero CPU/GPU cost when at rest, throttles ambient shimmer to ~24fps, respects `document.hidden` & `prefers-reduced-motion`, and pairs with `lite={true}` in dense binder grids.
+- **0-RAF Idle Physics**: `SpringTiltController` sleeps at zero CPU/GPU cost when at rest, pauses offscreen cards (IntersectionObserver), respects `document.hidden` & `prefers-reduced-motion`, and pairs with `lite={true}` in dense binder grids.
+- **Player-Controlled Quality Tiers**: Every device starts at the top tier (`ultra`). Masadora never lowers quality on its own. During an opening, a frame-rate governor watches pacing. If the device really can't keep up, it asks the player after the last reveal: lower quality, keep current, or don't ask again. `<QualityPicker>` exposes the same tiers (`ultra` / `high` / `medium` / `low`) as a setting. A shared live-shimmer budget, compositor-only shadows, and a CSS foil renderer for `low` / no-WebGL keep each tier cheap.
 - **Decode-Gated Preloading**: `AssetPreloader` warms covers/thumbnails (`fetchPriority`), blocks reveal flips on `Image.decode()` behind pack-charge tension (zero flash), caches via strong-ref LRU, and reuses in-flight promises.
 - **4 Pluggable Adoption Modes**:
   1. **Effects SDK only**: `@masadora/engine` + `@masadora/react`
@@ -165,12 +166,40 @@ node packages/cli/dist/bin.js art verify ./public/art/masadora/series-1 --alpha 
 
 ---
 
+## Opening Experience & Quality Tiers
+
+`<PackOpeningStage>` choreographs the reveal from each card's `EffectProfile`:
+
+- **Rarity tells** (`rarityTell="none" | "subtle" | "full"`): face-down legendary+ cards breathe in their accent, and the charging pack glows with the best pull's color. Use `none` to keep the opening fully spoiler-free.
+- **Rank-scaled beats**: charge shake grows with `shakeLevel`. Spotlight cards lift while the rest of the stage dims. Each breakthrough plays a staggered-letter splash with screen shake. Flips escalate from a plain turn to a lift to a 540° spin. Revealed cards get a foil "ignition" sweep, god rays, and a full-screen confetti shower for full-art pulls.
+- **Pacing**: "Reveal all" flips worst to best and gives each spotlight card the stage to itself. Space, Enter, and → reveal the next card. Cards deal in from the pack. When the opening completes, the stage shows a NEW ribbon on first-time pulls (`isNew`) and a rarity summary.
+
+```tsx
+import { MasadoraQualityProvider, QualityPicker, QualitySuggestionBanner } from "@masadora/react";
+
+<MasadoraQualityProvider /* tier="high" to force from your own settings */>
+  <QualityPicker />            {/* 默认 / 极致 / 高 / 均衡 / 流畅 — remembered per device */}
+  <QualitySuggestionBanner />  {/* only renders after the governor saw sustained jank */}
+  <App />
+</MasadoraQualityProvider>
+```
+
+| Tier | Foil | Ambient shimmer | Live shimmer cards | Particles | Blur / god rays / shake / confetti |
+| --- | --- | --- | --- | --- | --- |
+| `ultra` (default) | WebGL ×1.5 res, full detail | 60 fps | 24 | ×1.4, DPR 2 | all on |
+| `high` | WebGL ×1, full detail | 30 fps | 8 | ×1, DPR 1.5 | all on |
+| `medium` | WebGL ×0.75, basic shader | 20 fps | 3 | ×0.6 | no confetti |
+| `low` | CSS gradient (no canvas/RAF) | CSS sheen | 0 | ×0.3 | off |
+
+Art resolution is chosen separately from the effect tier, because it's a memory question rather than a GPU one. Use `recommendArtTier(cssWidth)` to pick the thumb, display, or master derivative based on the card's on-screen size.
+
 ## Development & Publishing
 
 ```bash
 pnpm install
 pnpm lint      # Biome lint + format check
 pnpm verify    # build + typecheck + vitest + SSR import check + publint
+pnpm --filter masadora-playground dev   # http://localhost:5177 — every opening scenario, tier switching, simulated jank
 ```
 
 See [docs/publishing.md](./docs/publishing.md) for npm org setup, Trusted Publishing (OIDC), and release commands.

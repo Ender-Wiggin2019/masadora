@@ -2,6 +2,7 @@ import { defaultPreloader, defaultSoundEngine } from "@masadora/engine";
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
 import { UnknownCardSlot } from "./CardEffectSurface.js";
+import { useQualityProfile } from "./quality.js";
 
 export interface BinderItem {
   readonly id: string;
@@ -43,6 +44,7 @@ export function CollectorBinder<TItem extends BinderItem>({
   toolbarLeft,
   labels = {},
 }: CollectorBinderProps<TItem>): React.JSX.Element {
+  const quality = useQualityProfile();
   const [view, setView] = useState<"book" | "grid">(defaultView);
   const [spreadIndex, setSpreadIndex] = useState(0);
 
@@ -58,9 +60,10 @@ export function CollectorBinder<TItem extends BinderItem>({
   const leftPage = spreadItems.slice(0, perPage);
   const rightPage = spreadItems.slice(perPage, perSpread);
 
-  // Adjacent spread image warming (Greed Island zero-jank binder optimization)
+  // Adjacent spread image warming (Greed Island zero-jank binder optimization).
+  // Runs in idle time and is skipped on data-saver / low tiers.
   useEffect(() => {
-    if (view !== "book") return;
+    if (view !== "book" || !quality.idleWarm) return;
     const nextStart = (safeSpread + 1) * perSpread;
     const prevStart = Math.max(0, (safeSpread - 1) * perSpread);
     const urls: string[] = [];
@@ -72,8 +75,9 @@ export function CollectorBinder<TItem extends BinderItem>({
         if (item.owned && item.previewUrl) urls.push(item.previewUrl);
       }
     }
-    if (urls.length > 0) defaultPreloader.warmMany(urls, "low");
-  }, [items, perSpread, safeSpread, view]);
+    if (urls.length === 0) return;
+    return defaultPreloader.warmIdle(urls, { batchSize: 3 });
+  }, [items, perSpread, quality.idleWarm, safeSpread, view]);
 
   const renderSlot = (item: TItem) => {
     const locked = spoilerFree && !item.owned;

@@ -44,6 +44,27 @@
 
   .msd-card-surface[data-tilt="true"] .msd-card-rotator {
     transition: transform 0.06s linear;
+    will-change: transform;
+  }
+
+  /*
+   * Drop shadow lives on its own layer and follows the tilt via transform, so
+   * pointer motion only re-composites (animating box-shadow offsets would
+   * repaint the card every frame).
+   */
+  .msd-card-shadow {
+    position: absolute;
+    inset: 2% 3%;
+    border-radius: var(--msd-radius);
+    pointer-events: none;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    transform: translate3d(var(--msd-shadow-x), calc(var(--msd-shadow-y) - 10px), 0);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .msd-card-surface[data-tilt="true"] .msd-card-shadow {
+    transition: transform 0.06s linear;
+    will-change: transform;
   }
 
   .msd-card-surface[data-flipped="true"] .msd-card-rotator {
@@ -62,13 +83,13 @@
   }
 
   .msd-card-front {
-    box-shadow: var(--msd-shadow-x) var(--msd-shadow-y) 24px rgba(0, 0, 0, 0.52), 0 2px 6px
-      rgba(0, 0, 0, 0.36), 0 0 22px color-mix(in srgb, var(--msd-glow) 75%, transparent);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.36), 0 0 22px
+      color-mix(in srgb, var(--msd-glow) 75%, transparent);
   }
 
   .msd-card-back {
     transform: rotateY(180deg);
-    box-shadow: var(--msd-shadow-x) var(--msd-shadow-y) 24px rgba(0, 0, 0, 0.52);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.36);
   }
 
   .msd-card-content {
@@ -218,6 +239,120 @@
       opacity: 0;
       transform: translate3d(265%, 0, 0) skewX(-24deg);
     }
+  }
+
+  /* ---------- CSS foil (low tier: no canvas, no RAF; repaints only on hover) ---------- */
+  .msd-css-foil {
+    --msd-foil-band: rgba(255, 248, 224, 0.42);
+    --msd-foil-band-2: rgba(255, 255, 255, 0.18);
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    pointer-events: none;
+    border-radius: inherit;
+    overflow: hidden;
+    opacity: calc(0.25 + var(--msd-card-opacity) * 0.75);
+    background: linear-gradient(
+        115deg,
+        transparent 28%,
+        var(--msd-foil-band-2) 40%,
+        var(--msd-foil-band) 49%,
+        var(--msd-foil-band-2) 58%,
+        transparent 70%
+      ),
+      radial-gradient(
+        circle at var(--msd-pointer-x) var(--msd-pointer-y),
+        rgba(255, 252, 236, 0.22),
+        transparent 46%
+      );
+    background-size: 260% 260%, 100% 100%;
+    background-position: var(--msd-bg-x) var(--msd-bg-y), 0 0;
+  }
+
+  .msd-card-surface[data-shader="satin"] .msd-css-foil {
+    --msd-foil-band: rgba(132, 214, 255, 0.5);
+    --msd-foil-band-2: rgba(200, 240, 255, 0.2);
+  }
+  .msd-card-surface[data-shader="holo"] .msd-css-foil {
+    --msd-foil-band: rgba(214, 128, 255, 0.5);
+    --msd-foil-band-2: rgba(120, 210, 255, 0.24);
+  }
+  .msd-card-surface[data-shader="cosmos"] .msd-css-foil {
+    --msd-foil-band: rgba(255, 166, 52, 0.55);
+    --msd-foil-band-2: rgba(255, 220, 110, 0.24);
+  }
+  .msd-card-surface[data-shader="mythic"] .msd-css-foil {
+    --msd-foil-band: rgba(255, 224, 82, 0.6);
+    --msd-foil-band-2: rgba(255, 128, 48, 0.24);
+  }
+  .msd-card-surface[data-shader="prism"] .msd-css-foil {
+    --msd-foil-band: rgba(110, 236, 255, 0.5);
+    --msd-foil-band-2: rgba(176, 120, 255, 0.24);
+  }
+  .msd-card-surface[data-full="true"] .msd-css-foil {
+    background: linear-gradient(
+        115deg,
+        transparent 18%,
+        rgba(255, 82, 217, 0.34) 30%,
+        rgba(255, 240, 77, 0.38) 42%,
+        rgba(71, 255, 156, 0.32) 52%,
+        rgba(59, 232, 255, 0.36) 62%,
+        rgba(168, 110, 255, 0.32) 72%,
+        transparent 84%
+      ),
+      radial-gradient(
+        circle at var(--msd-pointer-x) var(--msd-pointer-y),
+        rgba(255, 255, 255, 0.24),
+        transparent 46%
+      );
+    background-size: 260% 260%, 100% 100%;
+    background-position: var(--msd-bg-x) var(--msd-bg-y), 0 0;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+  }
+
+  .msd-css-foil::after {
+    content: "";
+    position: absolute;
+    inset: -20% -60%;
+    width: 60%;
+    opacity: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.85),
+      color-mix(in srgb, var(--msd-accent) 70%, white),
+      transparent
+    );
+    transform: translate3d(-120%, 0, 0) skewX(-22deg);
+  }
+
+  .msd-card-surface[data-igniting="true"] .msd-css-foil::after {
+    animation: msdIgniteSweep 0.95s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+  }
+
+  @keyframes msdIgniteSweep {
+    0% {
+      opacity: 0;
+      transform: translate3d(-120%, 0, 0) skewX(-22deg);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(320%, 0, 0) skewX(-22deg);
+    }
+  }
+
+  /* Full-art window parallax: the illustration drifts against the frame as the card tilts. */
+  .msd-card-surface[data-parallax="true"] .msd-fullart-bg {
+    transform: translate3d(
+        calc((50% - var(--msd-pointer-x)) * 0.07),
+        calc((50% - var(--msd-pointer-y)) * 0.07),
+        0
+      )
+      scale(1.1);
+    will-change: transform;
   }
 
   /* ---------- AutoFitCardFrame (for fixed-pixel host cards like Ark Nova 375x522 or SETI 150px) ---------- */
@@ -402,7 +537,9 @@
     transform-style: preserve-3d;
     transform: rotateX(var(--msd-rotate-x)) rotateY(var(--msd-rotate-y));
     transition: transform 0.08s linear;
-    filter: drop-shadow(var(--msd-shadow-x) var(--msd-shadow-y) 24px rgba(0, 0, 0, 0.56));
+    /* Static shadow: the filter result is cached in the layer and simply
+       transformed with the pack (a var-driven offset would re-filter every frame). */
+    filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.52));
   }
 
   .msd-pack-stage[data-phase="charging"] .msd-pack-3d {
@@ -423,19 +560,101 @@
 
   @keyframes msdPackShake {
     0% {
-      transform: translate(-2px, 1px) rotate(-1.2deg);
+      transform: translate(calc(var(--msd-shake-amp, 1px) * -2), var(--msd-shake-amp, 1px))
+        rotate(-1.2deg);
     }
     25% {
-      transform: translate(3px, -2px) rotate(1.4deg);
+      transform: translate(
+          calc(var(--msd-shake-amp, 1px) * 3),
+          calc(var(--msd-shake-amp, 1px) * -2)
+        )
+        rotate(1.4deg);
     }
     50% {
-      transform: translate(-3px, -1px) rotate(-1.5deg);
+      transform: translate(
+          calc(var(--msd-shake-amp, 1px) * -3),
+          calc(var(--msd-shake-amp, 1px) * -1)
+        )
+        rotate(-1.5deg);
     }
     75% {
-      transform: translate(2px, 2px) rotate(1.1deg);
+      transform: translate(calc(var(--msd-shake-amp, 1px) * 2), calc(var(--msd-shake-amp, 1px) * 2))
+        rotate(1.1deg);
     }
     100% {
-      transform: translate(-2px, 1px) rotate(-1.2deg);
+      transform: translate(calc(var(--msd-shake-amp, 1px) * -2), var(--msd-shake-amp, 1px))
+        rotate(-1.2deg);
+    }
+  }
+
+  /* Pack tell: the charging pack glows in the best pull's accent. */
+  .msd-pack-stage[data-phase="charging"][data-tell] .msd-pack-aura {
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--msd-pack-tell) 62%, transparent) 0%,
+      color-mix(in srgb, var(--msd-pack-tell) 18%, transparent) 46%,
+      transparent 70%
+    );
+    animation: msdAuraPulse 0.62s ease-in-out infinite alternate;
+  }
+
+  .msd-pack-stage[data-phase="charging"] .msd-pack-aura {
+    animation: msdAuraPulse 0.9s ease-in-out infinite alternate;
+  }
+
+  @keyframes msdAuraPulse {
+    from {
+      opacity: 0.65;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+
+  /* Light fan pouring out of the torn pack mouth. */
+  .msd-pack-mouth-light {
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: 82%;
+    height: 90%;
+    z-index: 4;
+    pointer-events: none;
+    clip-path: polygon(34% 100%, 66% 100%, 100% 0, 0 0);
+    background: linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      color-mix(in srgb, var(--msd-pack-tell) 70%, transparent) 18%,
+      color-mix(in srgb, var(--msd-pack-tell) 22%, transparent) 55%,
+      transparent 100%
+    );
+    filter: blur(6px);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transform-origin: 50% 100%;
+    transform: scaleY(0.1);
+    transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .msd-pack-stage[data-phase="charging"] .msd-pack-mouth-light {
+    opacity: 0.85;
+    transform: scaleY(1);
+    animation: msdMouthFlicker 0.42s ease-in-out infinite alternate;
+  }
+
+  .msd-pack-stage[data-phase="burst"] .msd-pack-mouth-light {
+    opacity: 0;
+    transform: scaleY(1.6) scaleX(1.4);
+  }
+
+  @keyframes msdMouthFlicker {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 1;
     }
   }
 
@@ -586,6 +805,8 @@
 
   /* ---------- Fullscreen Opening Stage ---------- */
   .msd-opening-overlay {
+    --msd-stage-accent: #f4c868;
+    --msd-stage-amp: 0px;
     position: fixed;
     inset: 0;
     z-index: 999;
@@ -606,6 +827,32 @@
     pointer-events: none;
   }
 
+  .msd-opening-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        ellipse at 50% 46%,
+        color-mix(in srgb, var(--msd-stage-accent) 14%, transparent) 0%,
+        transparent 46%
+      ), radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0, 0, 0, 0.62) 100%);
+    transition: background 0.6s ease;
+  }
+
+  .msd-opening-dim {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, rgba(3, 4, 6, 0.25) 0%, rgba(3, 4, 6, 0.72) 70%);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+
+  .msd-opening-overlay[data-spotlight="true"] .msd-opening-dim {
+    opacity: 1;
+  }
+
   .msd-opening-vfx {
     position: absolute;
     inset: 0;
@@ -623,6 +870,32 @@
     justify-content: space-between;
     padding: 16px 22px;
     gap: 12px;
+  }
+
+  .msd-opening-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .msd-opening-title strong {
+    font-size: 18px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .msd-opening-progress {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .msd-opening-close {
@@ -648,68 +921,327 @@
     justify-content: center;
     padding: 12px 20px 24px;
     min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
-  .msd-opening-fan {
+  /* Screen shake (levels 1-3 from EffectProfile.shakeLevel) */
+  .msd-opening-overlay[data-shake="1"] {
+    --msd-stage-amp: 3px;
+  }
+  .msd-opening-overlay[data-shake="2"] {
+    --msd-stage-amp: 6px;
+  }
+  .msd-opening-overlay[data-shake="3"] {
+    --msd-stage-amp: 10px;
+  }
+  .msd-opening-overlay[data-shake] .msd-opening-playfield {
+    animation: msdStageShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
+  @keyframes msdStageShake {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    12% {
+      transform: translate3d(calc(var(--msd-stage-amp) * -1), calc(var(--msd-stage-amp) * 0.6), 0);
+    }
+    26% {
+      transform: translate3d(var(--msd-stage-amp), calc(var(--msd-stage-amp) * -0.8), 0);
+    }
+    40% {
+      transform: translate3d(
+        calc(var(--msd-stage-amp) * -0.7),
+        calc(var(--msd-stage-amp) * -0.4),
+        0
+      );
+    }
+    56% {
+      transform: translate3d(calc(var(--msd-stage-amp) * 0.5), calc(var(--msd-stage-amp) * 0.5), 0);
+    }
+    72% {
+      transform: translate3d(
+        calc(var(--msd-stage-amp) * -0.25),
+        calc(var(--msd-stage-amp) * 0.15),
+        0
+      );
+    }
+  }
+
+  .msd-opening-loading {
+    margin-top: 18px;
     display: flex;
-    flex-wrap: nowrap;
     align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: rgba(246, 240, 222, 0.86);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .msd-opening-spinner {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-top-color: var(--msd-stage-accent);
+    animation: msdSpin 0.8s linear infinite;
+  }
+
+  @keyframes msdSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* ---------- Card fan layout (responsive by count) ---------- */
+  .msd-opening-fan {
+    --msd-slot-w: min(300px, 76vw, calc((100vh - 250px) * 0.68));
+    --msd-fan-gap-x: clamp(10px, 2.2vw, 28px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     justify-content: center;
-    gap: clamp(12px, 2.5vw, 28px);
+    gap: clamp(14px, 2.4vw, 30px) var(--msd-fan-gap-x);
     width: 100%;
-    max-width: 1060px;
+    max-width: 1180px;
+  }
+
+  .msd-opening-fan[data-count="2"] {
+    --msd-slot-w: min(280px, 42vw, calc((100vh - 250px) * 0.68));
+  }
+  .msd-opening-fan[data-count="3"] {
+    --msd-slot-w: min(250px, 29vw, calc((100vh - 250px) * 0.68));
+  }
+  .msd-opening-fan[data-count="4"] {
+    --msd-slot-w: min(230px, 21.5vw, calc((100vh - 250px) * 0.68));
+  }
+  .msd-opening-fan[data-count="5"] {
+    --msd-slot-w: min(204px, 17vw, calc((100vh - 250px) * 0.68));
+  }
+
+  /* 6+ cards wrap into balanced rows: 3+3, 4+3, 4+4, 5+4, 5+5. */
+  .msd-opening-fan[data-count="6"],
+  .msd-opening-fan[data-count="7"],
+  .msd-opening-fan[data-count="8"],
+  .msd-opening-fan[data-count="9"],
+  .msd-opening-fan[data-count="10"] {
+    --msd-slot-w: min(176px, 17vw, calc((100vh - 300px) * 0.34));
+    --msd-fan-cols: 5;
+    max-width: calc(
+      var(--msd-fan-cols) *
+      var(--msd-slot-w) +
+      (var(--msd-fan-cols) - 1) *
+      var(--msd-fan-gap-x) +
+      2px
+    );
+  }
+  .msd-opening-fan[data-count="6"] {
+    --msd-fan-cols: 3;
+  }
+  .msd-opening-fan[data-count="7"],
+  .msd-opening-fan[data-count="8"] {
+    --msd-fan-cols: 4;
+  }
+
+  /* Phones: 4+ cards go three per row so a 5-pack fits on one screen. */
+  @media (max-width: 640px) {
+    .msd-opening-playfield {
+      padding: 8px 12px 20px;
+    }
+    .msd-opening-fan[data-count="4"],
+    .msd-opening-fan[data-count="5"],
+    .msd-opening-fan[data-count="6"],
+    .msd-opening-fan[data-count="7"],
+    .msd-opening-fan[data-count="8"],
+    .msd-opening-fan[data-count="9"],
+    .msd-opening-fan[data-count="10"] {
+      --msd-slot-w: min(27vw, calc((100vh - 300px) * 0.34));
+      --msd-fan-cols: 3;
+      max-width: none;
+    }
+    .msd-opening-fan[data-count="4"] {
+      --msd-slot-w: min(40vw, calc((100vh - 300px) * 0.34));
+    }
+    .msd-reveal-caption {
+      margin-top: 8px;
+      padding: 3px 8px;
+      font-size: 10px;
+    }
   }
 
   .msd-reveal-slot {
     position: relative;
-    width: min(300px, 76vw);
-    max-width: 310px;
-    flex: 0 1 auto;
+    width: var(--msd-slot-w);
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     perspective: 1100px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
   }
 
-  .msd-opening-fan[data-count="3"] .msd-reveal-slot {
-    width: min(250px, 29vw);
+  .msd-reveal-slot[data-focus="true"] {
+    z-index: 3;
+  }
+
+  .msd-reveal-slot[data-dimmed="true"] {
+    opacity: 0.36;
+    transform: scale(0.95);
+  }
+
+  .msd-reveal-lift {
+    position: relative;
+    width: 100%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .msd-reveal-slot[data-focus="true"][data-phase="charging"] .msd-reveal-lift,
+  .msd-reveal-slot[data-focus="true"][data-phase="breakthrough"] .msd-reveal-lift {
+    transform: translate3d(0, -4%, 0) scale(1.08);
+    transition-duration: var(--msd-charge-ms, 0.9s);
+    transition-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .msd-reveal-slot[data-focus="true"][data-phase="flipping"] .msd-reveal-lift {
+    transform: translate3d(0, -3%, 0) scale(1.1);
+  }
+
+  .msd-reveal-slot[data-focus="true"][data-phase="revealed"] .msd-reveal-lift {
+    transform: scale(1.05);
   }
 
   .msd-reveal-card-wrap {
     position: relative;
     width: 100%;
     transform-style: preserve-3d;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .msd-reveal-slot[data-phase="charging"] .msd-reveal-card-wrap {
-    animation: msdCardChargeShake 0.14s linear infinite;
-  }
-
+  /* Deal: cards fan out from the pack position, staggered. */
   .msd-reveal-slot[data-phase="dealing"] .msd-reveal-card-wrap {
-    animation: msdCardDeal 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: msdCardDeal 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--msd-deal-i, 0) * 140ms);
   }
 
   @keyframes msdCardDeal {
-    from {
+    0% {
       opacity: 0;
-      transform: translateY(48px) scale(0.84);
+      transform: translate3d(var(--msd-deal-dx, 0), 24%, 0) rotate(var(--msd-deal-rot, 0deg))
+        scale(0.6);
     }
-    to {
+    55% {
       opacity: 1;
-      transform: translateY(0) scale(1);
     }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Charge: shake amplitude grows with EffectProfile.shakeLevel (--msd-amp). */
+  .msd-reveal-slot[data-phase="charging"] .msd-reveal-card-wrap {
+    animation: msdCardChargeShake 0.13s linear infinite;
+  }
+
+  .msd-reveal-slot[data-phase="breakthrough"] .msd-reveal-card-wrap {
+    --msd-amp-mult: 1.7;
+    animation: msdCardChargeShake 0.075s linear infinite;
   }
 
   @keyframes msdCardChargeShake {
     0% {
-      transform: translate(-2px, 1px) scale(1.03);
+      transform: translate3d(
+          calc(var(--msd-amp, 1px) * var(--msd-amp-mult, 1) * -1),
+          calc(var(--msd-amp, 1px) * var(--msd-amp-mult, 1) * 0.6),
+          0
+        )
+        rotate(-0.4deg);
     }
     50% {
-      transform: translate(2px, -2px) scale(1.05);
+      transform: translate3d(
+          calc(var(--msd-amp, 1px) * var(--msd-amp-mult, 1)),
+          calc(var(--msd-amp, 1px) * var(--msd-amp-mult, 1) * -0.8),
+          0
+        )
+        rotate(0.5deg);
     }
     100% {
-      transform: translate(-2px, 1px) scale(1.03);
+      transform: translate3d(
+          calc(var(--msd-amp, 1px) * var(--msd-amp-mult, 1) * -1),
+          calc(var(--msd-amp, 1px) * var(--msd-amp-mult, 1) * 0.6),
+          0
+        )
+        rotate(-0.4deg);
     }
   }
 
+  /* Flip choreography by rank: simple (0-1), lift (2-3), spin (mythic / full-art). */
+  .msd-reveal-slot[data-phase="flipping"] .msd-card-rotator {
+    animation: msdFlipSimple var(--msd-flip-ms, 0.7s) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .msd-reveal-slot[data-phase="flipping"][data-flip="lift"] .msd-card-rotator {
+    animation-name: msdFlipLift;
+  }
+
+  .msd-reveal-slot[data-phase="flipping"][data-flip="spin"] .msd-card-rotator {
+    animation-name: msdFlipSpin;
+    animation-timing-function: cubic-bezier(0.18, 0.7, 0.2, 1);
+  }
+
+  @keyframes msdFlipSimple {
+    from {
+      transform: rotateY(180deg);
+    }
+    to {
+      transform: rotateY(0deg);
+    }
+  }
+
+  @keyframes msdFlipLift {
+    0% {
+      transform: rotateY(180deg) scale(1);
+    }
+    45% {
+      transform: translate3d(0, -4%, 0) rotateY(92deg) scale(1.1);
+    }
+    100% {
+      transform: rotateY(0deg) scale(1);
+    }
+  }
+
+  @keyframes msdFlipSpin {
+    0% {
+      transform: rotateY(540deg) scale(1);
+    }
+    55% {
+      transform: translate3d(0, -5%, 0) rotateY(70deg) scale(1.15);
+    }
+    82% {
+      transform: rotateY(-9deg) scale(1.06);
+    }
+    100% {
+      transform: rotateY(0deg) scale(1);
+    }
+  }
+
+  .msd-reveal-slot[data-phase="revealed"] .msd-reveal-card-wrap {
+    animation: msdRevealPop 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  }
+
+  @keyframes msdRevealPop {
+    0% {
+      transform: scale(1);
+    }
+    38% {
+      transform: scale(1.045);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Aura behind the card */
   .msd-reveal-aura {
     position: absolute;
     inset: -14px;
@@ -717,7 +1249,7 @@
     pointer-events: none;
     opacity: 0;
     filter: blur(20px);
-    transition: opacity 0.25s ease;
+    transition: opacity 0.3s ease;
     background: var(--msd-slot-aura, transparent);
   }
 
@@ -727,6 +1259,250 @@
     opacity: 0.9;
   }
 
+  .msd-reveal-slot[data-big="true"][data-phase="revealed"] .msd-reveal-aura {
+    opacity: 0.42;
+  }
+
+  /* Rarity tell on face-down cards */
+  .msd-reveal-tell {
+    position: absolute;
+    inset: -2.5%;
+    border-radius: 7% / 5%;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 0 16px 2px var(--msd-slot-glow), 0 0 44px 8px
+      color-mix(in srgb, var(--msd-slot-accent) 38%, transparent);
+    will-change: opacity, transform;
+  }
+
+  .msd-reveal-slot[data-tell="glow"][data-phase="idle"] .msd-reveal-tell {
+    opacity: 0.6;
+  }
+
+  .msd-reveal-slot[data-tell="pulse"][data-phase="idle"] .msd-reveal-tell {
+    animation: msdTellBreathe 1.8s ease-in-out infinite;
+  }
+
+  .msd-reveal-slot[data-tell="pulse"][data-full="true"] .msd-reveal-tell {
+    box-shadow: 0 0 18px 3px rgba(255, 114, 228, 0.7), 0 0 40px 8px rgba(59, 232, 255, 0.4), 0 0
+      70px 14px rgba(255, 240, 77, 0.25);
+  }
+
+  .msd-reveal-slot[data-tell="glow"][data-phase="charging"] .msd-reveal-tell,
+  .msd-reveal-slot[data-tell="pulse"][data-phase="charging"] .msd-reveal-tell,
+  .msd-reveal-slot[data-tell="pulse"][data-phase="breakthrough"] .msd-reveal-tell {
+    opacity: 1;
+    transform: scale(1.04);
+    transition: opacity 0.2s ease, transform var(--msd-charge-ms, 0.9s) ease-in;
+  }
+
+  @keyframes msdTellBreathe {
+    0%,
+    100% {
+      opacity: 0.35;
+      transform: scale(0.99);
+    }
+    50% {
+      opacity: 0.95;
+      transform: scale(1.025);
+    }
+  }
+
+  /* God rays behind legendary-tier reveals */
+  .msd-reveal-rays {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 290%;
+    aspect-ratio: 1;
+    pointer-events: none;
+    opacity: 0;
+    background: repeating-conic-gradient(
+      from 0deg,
+      color-mix(in srgb, var(--msd-slot-beam) 75%, transparent) 0deg 5deg,
+      transparent 5deg 16deg,
+      color-mix(in srgb, var(--msd-slot-accent) 40%, transparent) 16deg 19deg,
+      transparent 19deg 30deg
+    );
+    -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 26%, transparent 62%);
+    mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.55) 26%, transparent 62%);
+    mix-blend-mode: screen;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.6);
+    transition: opacity 0.5s ease;
+    animation: msdRaysSpin 16s linear infinite;
+  }
+
+  .msd-reveal-slot[data-full="true"] .msd-reveal-rays {
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 82, 217, 0.55) 0deg 5deg,
+      transparent 5deg 12deg,
+      rgba(255, 240, 77, 0.55) 12deg 17deg,
+      transparent 17deg 24deg,
+      rgba(59, 232, 255, 0.55) 24deg 29deg,
+      transparent 29deg 36deg
+    );
+  }
+
+  .msd-reveal-slot[data-phase="breakthrough"] .msd-reveal-rays,
+  .msd-reveal-slot[data-phase="flipping"] .msd-reveal-rays {
+    opacity: 0.95;
+  }
+
+  .msd-reveal-slot[data-phase="revealed"] .msd-reveal-rays {
+    opacity: 0.38;
+    transition-duration: 2.4s;
+  }
+
+  @keyframes msdRaysSpin {
+    from {
+      transform: translate(-50%, -50%) rotate(0deg) scale(1);
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(360deg) scale(1);
+    }
+  }
+
+  /* Revealed card dressing */
+  .msd-reveal-new {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    z-index: 40;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: #1d1004;
+    background: linear-gradient(135deg, #fff6b8, #ffc94d 45%, #ff8a3d);
+    box-shadow: 0 4px 14px rgba(255, 150, 50, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    transform: rotate(-8deg);
+    animation: msdBadgePop 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) 0.18s both;
+    pointer-events: none;
+  }
+
+  @keyframes msdBadgePop {
+    from {
+      opacity: 0;
+      transform: rotate(-8deg) scale(0.3);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-8deg) scale(1);
+    }
+  }
+
+  .msd-reveal-caption {
+    margin-top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: color-mix(in srgb, var(--msd-slot-accent) 55%, white);
+    background: rgba(10, 13, 12, 0.66);
+    border: 1px solid color-mix(in srgb, var(--msd-slot-accent) 45%, transparent);
+    animation: msdFadeUp 0.45s ease 0.12s both;
+  }
+
+  .msd-reveal-caption-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--msd-slot-accent);
+    box-shadow: 0 0 8px var(--msd-slot-accent);
+  }
+
+  .msd-reveal-slot[data-full="true"] .msd-reveal-caption-dot {
+    background: conic-gradient(#ff4fd8, #ffee42, #3dff9e, #2ce6ff, #9b62ff, #ff4fd8);
+  }
+
+  .msd-reveal-actions {
+    margin-top: 10px;
+    animation: msdFadeUp 0.45s ease 0.2s both;
+  }
+
+  @keyframes msdFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Footer: flip-all, hint, summary */
+  .msd-opening-footer {
+    margin-top: 22px;
+    min-height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .msd-opening-hint {
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: rgba(246, 240, 222, 0.55);
+  }
+
+  .msd-opening-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    animation: msdFadeUp 0.5s ease both;
+  }
+
+  .msd-summary-chip {
+    --msd-chip-accent: #f4c868;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    background: rgba(12, 16, 15, 0.72);
+    border: 1px solid color-mix(in srgb, var(--msd-chip-accent) 50%, transparent);
+    color: #f6f0de;
+  }
+
+  .msd-summary-chip b {
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in srgb, var(--msd-chip-accent) 60%, white);
+  }
+
+  .msd-summary-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--msd-chip-accent);
+    box-shadow: 0 0 8px var(--msd-chip-accent);
+  }
+
+  .msd-summary-chip[data-full="true"] .msd-summary-dot {
+    background: conic-gradient(#ff4fd8, #ffee42, #3dff9e, #2ce6ff, #9b62ff, #ff4fd8);
+  }
+
+  .msd-summary-chip[data-new="true"] {
+    --msd-chip-accent: #ffc94d;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+
+  /* ---------- Rarity splash (breakthrough callout) ---------- */
   .msd-splash-backdrop {
     position: fixed;
     inset: 0;
@@ -734,8 +1510,8 @@
     border: 0;
     background: radial-gradient(
       circle at 50% 48%,
-      rgba(255, 224, 140, 0.22),
-      rgba(5, 7, 10, 0.88) 72%
+      color-mix(in srgb, var(--msd-splash-accent, #ffe08c) 26%, transparent),
+      rgba(5, 7, 10, 0.82) 70%
     );
     display: flex;
     flex-direction: column;
@@ -744,7 +1520,9 @@
     gap: 10px;
     color: #fff;
     cursor: pointer;
-    animation: msdSplashIn 0.28s ease-out;
+    font: inherit;
+    animation: msdSplashIn 0.3s ease-out;
+    overflow: hidden;
   }
 
   .msd-splash-pillar {
@@ -763,21 +1541,120 @@
     filter: blur(16px);
     opacity: 0.72;
     pointer-events: none;
+    transform-origin: 50% 50%;
+    animation: msdPillarOpen 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .msd-splash-backdrop[data-full="true"] .msd-splash-pillar {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 79, 216, 0.5) 18%,
+      rgba(255, 240, 77, 0.6) 36%,
+      rgba(255, 255, 255, 0.9) 50%,
+      rgba(59, 232, 255, 0.6) 64%,
+      rgba(168, 110, 255, 0.5) 82%,
+      transparent 100%
+    );
+  }
+
+  .msd-splash-streak {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--msd-splash-accent, #fff) 80%, white) 30%,
+      #fff 50%,
+      color-mix(in srgb, var(--msd-splash-accent, #fff) 80%, white) 70%,
+      transparent
+    );
+    box-shadow: 0 0 18px var(--msd-splash-accent, #fff);
+    transform: scaleX(0);
+    animation: msdStreak 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+    pointer-events: none;
+  }
+
+  @keyframes msdPillarOpen {
+    from {
+      transform: scaleX(0.05);
+      opacity: 1;
+    }
+    to {
+      transform: scaleX(1);
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes msdStreak {
+    0% {
+      transform: scaleX(0);
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 0.25;
+    }
   }
 
   .msd-splash-title {
     position: relative;
+    display: flex;
     font-size: clamp(28px, 5vw, 52px);
     font-weight: 800;
     letter-spacing: 0.16em;
-    text-shadow: 0 0 28px var(--msd-splash-accent, #ff6be6);
+    text-shadow: 0 0 28px var(--msd-splash-accent, #ff6be6), 0 2px 0 rgba(0, 0, 0, 0.4);
+  }
+
+  .msd-splash-title span {
+    display: inline-block;
+    white-space: pre;
+    animation: msdSplashChar 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+    animation-delay: calc(0.08s + var(--msd-char-i, 0) * 45ms);
+  }
+
+  @keyframes msdSplashChar {
+    from {
+      opacity: 0;
+      transform: translateY(40%) scale(1.7);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .msd-splash-sub {
     position: relative;
     font-size: 13px;
-    letter-spacing: 0.28em;
+    letter-spacing: 0.32em;
     opacity: 0.85;
+    animation: msdFadeUp 0.4s ease both;
+  }
+
+  .msd-splash-code {
+    position: relative;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: #120c02;
+    background: color-mix(in srgb, var(--msd-splash-accent, #ffd83d) 85%, white);
+    animation: msdFadeUp 0.4s ease 0.3s both;
+  }
+
+  .msd-splash-skip {
+    position: relative;
+    font-size: 12px;
+    opacity: 0.6;
+    margin-top: 10px;
   }
 
   @keyframes msdSplashIn {
@@ -789,6 +1666,130 @@
       opacity: 1;
       transform: scale(1);
     }
+  }
+
+  /* ---------- Quality suggestion banner & picker ---------- */
+  .msd-quality-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 14px;
+    max-width: min(560px, 100%);
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #f6f0de;
+    background: rgba(14, 18, 17, 0.86);
+    border: 1px solid rgba(255, 214, 112, 0.32);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    animation: msdFadeUp 0.45s ease both;
+  }
+
+  .msd-quality-banner-text {
+    flex: 1 1 240px;
+    text-align: left;
+  }
+
+  .msd-quality-banner-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .msd-quality-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.06);
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+  }
+
+  .msd-quality-btn[data-primary="true"] {
+    border-color: rgba(255, 224, 138, 0.6);
+    background: linear-gradient(135deg, #f3c864, #d49635);
+    color: #191308;
+    font-weight: 700;
+  }
+
+  .msd-quality-btn[data-subtle="true"] {
+    border-color: transparent;
+    background: transparent;
+    opacity: 0.65;
+  }
+
+  .msd-quality-picker {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(12, 16, 15, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f6f0de;
+    font-size: 12px;
+  }
+
+  .msd-quality-picker-label {
+    padding: 0 8px 0 10px;
+    opacity: 0.7;
+    letter-spacing: 0.06em;
+  }
+
+  .msd-quality-option {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    opacity: 0.72;
+  }
+
+  .msd-quality-option[data-active="true"] {
+    opacity: 1;
+    background: rgba(244, 200, 104, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(244, 200, 104, 0.6);
+    font-weight: 700;
+  }
+
+  /* ---------- Quality-tier gates ---------- */
+  [data-msd-quality="low"] .msd-reveal-aura,
+  [data-msd-quality="low"] .msd-pack-aura,
+  [data-msd-quality="low"] .msd-pack-mouth-light,
+  [data-msd-quality="low"] .msd-splash-pillar {
+    filter: none;
+  }
+
+  [data-msd-quality="low"] .msd-reveal-aura {
+    opacity: 0;
+  }
+
+  [data-msd-quality="low"] .msd-pack-mouth-light,
+  [data-msd-quality="low"] .msd-reveal-rays {
+    mix-blend-mode: normal;
+  }
+
+  [data-msd-quality="low"] .msd-tear-pill {
+    backdrop-filter: none;
+  }
+
+  [data-msd-quality="low"] .msd-reveal-tell {
+    box-shadow: 0 0 0 2px var(--msd-slot-accent), 0 0 14px 2px var(--msd-slot-glow);
+  }
+
+  [data-msd-quality="low"] .msd-reveal-slot[data-dimmed="true"] {
+    transform: none;
+  }
+
+  [data-msd-quality="medium"] .msd-reveal-aura {
+    filter: blur(14px);
   }
 
   /* ---------- Collector Binder ---------- */
@@ -862,8 +1863,23 @@
   @media (prefers-reduced-motion: reduce) {
     .msd-auto-sheen::before,
     .msd-pack-stage[data-phase="charging"] .msd-pack-3d,
-    .msd-reveal-slot[data-phase="charging"] .msd-reveal-card-wrap {
+    .msd-pack-stage .msd-pack-aura,
+    .msd-pack-mouth-light,
+    .msd-opening-playfield,
+    .msd-reveal-slot .msd-reveal-card-wrap,
+    .msd-reveal-slot .msd-card-rotator,
+    .msd-reveal-tell,
+    .msd-reveal-rays,
+    .msd-splash-title span,
+    .msd-splash-pillar,
+    .msd-splash-streak {
       animation: none !important;
+    }
+    .msd-reveal-rays {
+      transform: translate(-50%, -50%);
+    }
+    .msd-card-surface[data-parallax="true"] .msd-fullart-bg {
+      transform: scale(1.02);
     }
   }
 }

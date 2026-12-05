@@ -35,6 +35,53 @@ export interface PreloadProgress {
 
 export interface PreloadOpeningOptions extends DecodeOptions {
   onProgress?: (progress: PreloadProgress) => void;
+  /**
+   * Max parallel fetch+decode jobs (default: unlimited). Low-end phones benefit
+   * from 2-3: decoding ten 2K bitmaps at once spikes memory and stalls the
+   * main thread right when the pack-charge animation needs it. URLs are
+   * started in the given order, so put the first-revealed / rarest art first.
+   */
+  concurrency?: number;
+}
+
+export interface IdleWarmOptions {
+  /** Images started per idle callback (default 2). */
+  batchSize?: number;
+  /** `requestIdleCallback` timeout in ms (default 1200). */
+  timeout?: number;
+  /** Skip entirely when the user has Data Saver on (default true). */
+  respectSaveData?: boolean;
+  imageFactory?: () => ImageLike;
+}
+
+/** Runs async jobs with at most `limit` in flight, preserving result order. */
+export async function runWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T, index: number) => Promise<R>,
+): Promise<PromiseSettledResult<R>[]> {
+  const results: PromiseSettledResult<R>[] = new Array(items.length);
+  const max = Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : items.length;
+  let next = 0;
+  const lanes = Array.from({ length: Math.min(max, items.length) }, async () => {
+    while (next < items.length) {
+      const idx = next;
+      next += 1;
+      try {
+        results[idx] = { status: "fulfilled", value: await worker(items[idx]!, idx) };
+      } catch (reason) {
+        results[idx] = { status: "rejected", reason };
+      }
+    }
+  });
+  await Promise.all(lanes);
+  return results;
+}
+
+function saveDataEnabled(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const conn = (navigator as unknown as { connection?: { saveData?: boolean } }).connection;
+  return conn?.saveData === true;
 }
 
 export interface AssetPreloaderOptions {
@@ -215,6 +262,52 @@ export class AssetPreloader {
     }
   }
 
+  /**
+   * Speculatively warms URLs in small batches during browser idle time
+   * (e.g. the current pack's pool thumbnails while the player browses the
+   * shop). Skipped under Data Saver. Returns a cancel function.
+   */
+  public warmIdle(urls: readonly string[], options: IdleWarmOptions = {}): () => void {
+    const { batchSize = 2, timeout = 1200, respectSaveData = true, imageFactory } = options;
+    if (respectSaveData && saveDataEnabled()) return () => {};
+    if (!imageFactory && typeof Image === "undefined") return () => {};
+    const queue = [...new Set(urls.filter(Boolean))].filter((url) => !this.sharedRefs.has(url));
+    if (queue.length === 0) return () => {};
+
+    let cancelled = false;
+    let handle: number | null = null;
+    const ric = (
+      globalThis as unknown as {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      }
+    ).requestIdleCallback;
+    const cic = (globalThis as unknown as { cancelIdleCallback?: (id: number) => void })
+      .cancelIdleCallback;
+
+    const schedule = (fn: () => void) => {
+      handle = ric ? ric(fn, { timeout }) : (setTimeout(fn, 160) as unknown as number);
+    };
+
+    const pump = () => {
+      handle = null;
+      if (cancelled) return;
+      const batch = queue.splice(0, Math.max(1, batchSize));
+      void Promise.all(batch.map((url) => this.warmShared(url, "low", imageFactory))).then(() => {
+        if (!cancelled && queue.length > 0) schedule(pump);
+      });
+    };
+    schedule(pump);
+
+    return () => {
+      cancelled = true;
+      if (handle !== null) {
+        if (ric && cic) cic(handle);
+        else clearTimeout(handle as unknown as ReturnType<typeof setTimeout>);
+      }
+    };
+  }
+
   public getWarmShared(url: string): ImageLike | null {
     return this.sharedRefs.get(url) ?? null;
   }
@@ -277,7 +370,7 @@ export class AssetPreloader {
     rawUrls: readonly string[],
     options: PreloadOpeningOptions = {},
   ): Promise<{ readonly urls: readonly string[]; readonly images: readonly ImageLike[] }> {
-    const { signal, imageFactory, onProgress, priority = "high" } = options;
+    const { signal, imageFactory, onProgress, priority = "high", concurrency } = options;
     assertNotAborted(signal);
     const urls = [...new Set(rawUrls.filter(Boolean))];
     let completed = 0;
@@ -292,22 +385,20 @@ export class AssetPreloader {
     };
 
     const retained = this.openingRefs.get(openingKey);
-    const settled = await Promise.allSettled(
-      urls.map(async (url) => {
-        try {
-          const prewarmed = !imageFactory ? this.sharedRefs.get(url) : undefined;
-          const image =
-            retained?.get(url) ??
-            prewarmed ??
-            (await decodeImageAsset(url, { imageFactory, signal, priority }));
-          report(url, "ready");
-          return image;
-        } catch (error) {
-          report(url, "error");
-          throw error;
-        }
-      }),
-    );
+    const settled = await runWithConcurrency(urls, concurrency ?? urls.length, async (url) => {
+      try {
+        const prewarmed = !imageFactory ? this.sharedRefs.get(url) : undefined;
+        const image =
+          retained?.get(url) ??
+          prewarmed ??
+          (await decodeImageAsset(url, { imageFactory, signal, priority }));
+        report(url, "ready");
+        return image;
+      } catch (error) {
+        report(url, "error");
+        throw error;
+      }
+    });
 
     assertNotAborted(signal);
 

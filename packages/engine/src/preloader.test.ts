@@ -95,3 +95,27 @@ describe("@masadora/engine AssetPreloader", () => {
     await expect(pending).rejects.toMatchObject({ code: "PRELOAD_ABORTED" });
   });
 });
+
+describe("runWithConcurrency", () => {
+  it("never exceeds the limit and preserves result order", async () => {
+    const { runWithConcurrency } = await import("./preloader.js");
+    let inFlight = 0;
+    let peak = 0;
+    const results = await runWithConcurrency([5, 1, 4, 2, 3], 2, async (n) => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise((r) => setTimeout(r, n));
+      inFlight -= 1;
+      if (n === 4) throw new Error("boom");
+      return n * 10;
+    });
+    expect(peak).toBe(2);
+    expect(results.map((r) => (r.status === "fulfilled" ? r.value : "x"))).toEqual([
+      50,
+      10,
+      "x",
+      20,
+      30,
+    ]);
+  });
+});
